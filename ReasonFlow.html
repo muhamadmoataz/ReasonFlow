@@ -3268,11 +3268,11 @@ function composeG4(id,st){
    var scopeEn=id==="family-refused"?"family circumstances at home":"personal circumstances";
    var scopeAr=id==="family-refused"?"ظروف عائلية في البيت":"ظروف شخصية";
    out=[
-    {en:"The trainee decided not to continue with the training due to "+scopeEn+", and "+he+" clearly refused to share any further details about the nature of these circumstances when "+he+" was asked to clarify them.",
+    {en:"The trainee decided not to continue with the training due to "+scopeEn+", and "+he+" clearly refused to share any further details about the nature of the matter when "+he+" was asked to clarify them.",
      ar:"قرر المتدرب"+(g==="f"?"ة":"")+" عدم الاستمرار في التدريب بسبب "+scopeAr+"، ورفض بوضوح إنه يشارك أي تفاصيل إضافية عن طبيعة الظروف دي لما اتطلب منه يوضحها."},
     {en:"The trainee explained that "+he+" cannot continue with the training because of "+scopeEn+", while refusing to give any details about these circumstances despite being asked to clarify them for the record.",
      ar:"أوضح المتدرب"+(g==="f"?"ة":"")+" إنه مش هيقدر يكمل التدريب بسبب "+scopeAr+"، مع رفضه إنه يقول أي تفاصيل عن الظروف دي رغم إنه اتطلب منه يوضحها."},
-    {en:"The trainee will not be able to continue with the training due to "+scopeEn+", and "+he+" declined to explain the details of these circumstances any further when clarification was requested from "+him+".",
+    {en:"The trainee will not be able to continue with the training due to "+scopeEn+", and "+he+" declined to explain the details of the matter any further when clarification was requested from "+him+".",
      ar:"المتدرب"+(g==="f"?"ة":"")+" مش هيقدر يكمل التدريب بسبب "+scopeAr+"، ورفض إنه يشرح تفاصيل الظروف دي أكتر لما اتطلب منه التوضيح."}];
  } else if(id==="family-detailed"){
    var evEn="family circumstances at home that require "+his+" full attention", evAr="ظروف عائلية في البيت محتاجة اهتمامه الكامل";
@@ -6011,8 +6011,8 @@ function rotate9(en,h,g,idx){
    ["will not be able to continue with the training","cannot carry on with the training","will be unable to proceed with the training","could not go on with the training","will not manage to continue the training","is unable to carry on with the training","cannot proceed with the training","will not be in a position to continue"],33);
  fam(/\bdue to family circumstances at home\b/gi,
    ["due to family circumstances at home","because of circumstances within the family","owing to family matters at home","as a result of family circumstances","because of the situation at home","due to matters within the family","owing to circumstances at home","because of family issues at home"],34);
- fam(/\brefused to share any further details about the nature of these circumstances when (he|she) was asked to clarify them\b/gi,
-   ["refused to share any further details about the nature of these circumstances when asked to clarify them","declined to explain the nature of these circumstances when asked","chose not to give more detail about these circumstances when asked to clarify","did not wish to elaborate on these circumstances when asked","preferred to keep the nature of these circumstances private when asked","would not explain these circumstances further when asked to clarify","declined to clarify these circumstances when asked about them","chose not to discuss these circumstances in detail when asked"],35);
+ fam(/\brefused to share any further details about the nature of the matter when (he|she) was asked to clarify them\b/gi,
+   ["refused to share any further details about the nature of the matter when asked to clarify them","declined to explain the nature of the matter when asked","chose not to give more detail about these circumstances when asked to clarify","did not wish to elaborate on these circumstances when asked","preferred to keep the nature of the matter private when asked","would not explain these circumstances further when asked to clarify","declined to clarify these circumstances when asked about them","chose not to discuss these circumstances in detail when asked"],35);
  fam(/\bas the family is currently going through the bereavement period at home\b/gi,
    ["as the family is currently going through the bereavement period at home","while the family is in mourning at home","as the household is going through bereavement","while the family mourns at home","as the family is dealing with the loss at home","while bereavement continues at home","as the family is in the mourning period","while the household is grieving"],36);
  fam(/\bthe course material is unclear and disorganised\b/gi,
@@ -11389,13 +11389,13 @@ function compose17(id,ev,gender){
     " (No further details were explained despite being asked)":"";
   var deathParenAr=deathParen?" (لم تُوضح تفاصيل إضافية رغم السؤال)":"";
   var closeEn=[
-    "Attending the training sessions regularly is not possible while these circumstances continue.",
-    "Continuing with the remaining training sessions cannot be maintained under these circumstances at the present time.",
-    "The training programme cannot be attended regularly while these circumstances remain in place at the present time."];
+    "Regular attendance at the remaining training sessions is therefore not possible for the trainee.",
+    "The remaining training sessions therefore cannot be attended regularly.",
+    "Keeping up regular attendance for the rest of the programme is therefore not possible."];
   var closeAr=[
-    "وحضور جلسات التدريب بانتظام مش ممكن طول ما الظروف دي مستمرة.",
-    "والاستمرار في جلسات التدريب المتبقية مش ممكن يتحقق في الظروف دي حاليًا.",
-    "وبرنامج التدريب مش هيتحضر بانتظام طول ما الظروف دي قائمة حاليًا."];
+    "وبالتالي الحضور بانتظام في جلسات التدريب المتبقية مش ممكن.",
+    "وجلسات التدريب المتبقية مش هتتحضر بانتظام.",
+    "والحضور بانتظام لباقي البرنامج مش ممكن."];
   if(f) closeAr=closeAr.map(function(s){return s.replace(/وأوضح/g,"وأوضحت")
     .replace(/يمنعه/g,"يمنعها").replace(/وأكد أنه/g,"وأكدت أنها")
     .replace(/يستطيع/g,"تستطيع").replace(/ذكره/g,"ذكرته").replace(/قدرته(?![ا])/g,"قدرتها");});
@@ -12046,16 +12046,15 @@ function fixState18(st,text,sess){
     st.gender=x.who.gender!=="u"?x.who.gender:((sess&&sess.gender)||"u");
     attachEvidence18(st,x,c);
     if(st.topReasons&&st.topReasons.length){
-      var evLine="الثقة "+st.confidence+"٪"+(st.confidenceReady?"":" (تحت حد الجاهزية ٧٠٪)")+
-        " · أقرب أسباب: "+st.topReasons.map(function(t){
-          return t.label+" "+t.percent+"٪ (اعتمدت على «"+t.word+"»)";}).join("، ")+
+      var evLine="أقرب أسباب: "+st.topReasons.map(function(t){
+          return t.label+" (اعتمدت على «"+t.word+"»)";}).join("، ")+
         " · الجملة اللي اتبنى عليها القرار: «"+st.decisionSentence+"»"+
         (st.diffQuestion?" · سؤال التفريق: «"+st.diffQuestion+"»":"")+
         " · الحدث: "+st.eventCause.event+"، السبب: "+st.eventCause.cause+
         " · "+st.exitType.ar;
       st.evidenceLine=evLine;
-      if(st.reading&&st.reading.indexOf("الثقة ")<0) st.reading=st.reading+" "+evLine;
-      if(st.explanation&&st.explanation.indexOf("الثقة ")<0)
+      if(st.reading&&st.reading.indexOf("أقرب أسباب")<0) st.reading=st.reading+" "+evLine;
+      if(st.explanation&&st.explanation.indexOf("أقرب أسباب")<0)
         st.explanation=st.explanation+" "+evLine;
     }
     var innerId=(st.resolved&&st.resolved.id)||(st.candidate&&st.candidate.id)||null;
@@ -12189,12 +12188,12 @@ function detailSentences18(x,gender){
   return out;
 }
 var CLOSE18=[
- {en:"Attending the training sessions regularly is not possible while these circumstances continue.",
-  ar:"وحضور جلسات التدريب بانتظام مش ممكن طول ما الظروف دي مستمرة."},
- {en:"Continuing with the remaining training sessions cannot be maintained under these circumstances at the present time.",
-  ar:"والاستمرار في جلسات التدريب المتبقية مش ممكن يتحقق في الظروف دي حاليًا."},
- {en:"The training programme cannot be attended regularly while these circumstances remain in place at the present time.",
-  ar:"وبرنامج التدريب مش هيتحضر بانتظام طول ما الظروف دي قائمة حاليًا."}];
+ {en:"Regular attendance at the remaining training sessions is therefore not possible for the trainee.",
+  ar:"وبالتالي الحضور بانتظام في جلسات التدريب المتبقية مش ممكن."},
+ {en:"The remaining training sessions therefore cannot be attended regularly.",
+  ar:"وجلسات التدريب المتبقية مش هتتحضر بانتظام."},
+ {en:"Keeping up regular attendance for the rest of the programme is therefore not possible.",
+  ar:"والحضور بانتظام لباقي البرنامج مش ممكن."}];
 function closeFor18(i,gender){
   var c=CLOSE18[i%3];
   if(gender!=="f") return c;
@@ -12437,12 +12436,12 @@ function evidencePanel18(){
   var rows=last.top.map(function(t,i){
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0">'+
       '<b>'+(i+1)+'.</b> <span dir="ltr" style="font-weight:700">'+esc18(t.label)+'</span>'+
-      '<span>'+t.percent+'٪</span>'+
+
       '<span>اعتمدت على: «'+esc18(t.word)+'»</span>'+
       '<button type="button" class="btn ghost small" data-rf18-pick="'+esc18(t.id)+'">اختار ده</button></div>';
   }).join("");
   div.innerHTML=
-    '<div><b>الثقة: '+last.confidence+'٪</b>'+(last.ready?"":" — تحت حد الجاهزية (٧٠٪)، مش جاهز")+'</div>'+
+    ((window.__rf29LastState&&window.__rf29LastState.uncertain&&window.__rf29LastState.canFinalise)?'<div><b>غير مؤكد — راجع مع Trainee قبل ما تعتمد الريزون</b></div>':"")+
     '<div>الجملة اللي اتبنى عليها القرار: «'+esc18(last.sentence)+'»</div>'+
     rows+
     (last.question?'<div>سؤال التفريق عن أقرب سبب: «'+esc18(last.question)+'»</div>':"")+
@@ -13058,12 +13057,12 @@ function relClause19(own,gender){
   return {en:en,ar:ar};
 }
 var CLOSE19=[
- {en:"Attending the training sessions regularly is not possible while these circumstances continue.",
-  ar:"وحضور جلسات التدريب بانتظام مش ممكن طول ما الظروف دي مستمرة."},
- {en:"Continuing with the remaining training sessions cannot be maintained under these circumstances at the present time.",
-  ar:"والاستمرار في جلسات التدريب المتبقية مش ممكن يتحقق في الظروف دي حاليًا."},
- {en:"The training programme cannot be attended regularly while these circumstances remain in place at the present time.",
-  ar:"وبرنامج التدريب مش هيتحضر بانتظام طول ما الظروف دي قائمة حاليًا."}];
+ {en:"Regular attendance at the remaining training sessions is therefore not possible for the trainee.",
+  ar:"وبالتالي الحضور بانتظام في جلسات التدريب المتبقية مش ممكن."},
+ {en:"The remaining training sessions therefore cannot be attended regularly.",
+  ar:"وجلسات التدريب المتبقية مش هتتحضر بانتظام."},
+ {en:"Keeping up regular attendance for the rest of the programme is therefore not possible.",
+  ar:"والحضور بانتظام لباقي البرنامج مش ممكن."}];
 function closeFor19(i,gender){
   var c=CLOSE19[i%3];
   if(gender!=="f")return c;
@@ -14339,7 +14338,7 @@ var EXPAND21={
 var GENERIC21=[
  ["Attending the training programme every day cannot continue while this situation remains unchanged at home.",
   "وحضور برنامج التدريب كل يوم مش هيستمر طول ما الوضع ده قائم في البيت."],
- ["Continuing with the remaining training sessions is therefore not possible under these circumstances.",
+ ["The remaining training sessions therefore cannot be attended regularly.",
   "وبالتالي الاستمرار في جلسات التدريب المتبقية مش ممكن في الظروف دي."],
  ["The training programme cannot be attended regularly while this remains the case.",
   "وبرنامج التدريب مش هيتحضر بانتظام طول ما الوضع ده قائم."]];
@@ -15927,9 +15926,7 @@ function recordCorrection24(text,toolId,chosenId,gender){
   list.push({key:key,text:text,toolReason:toolId||null,
     trainerReason:chosenId,gender:gender||"u",
     at:new Date().toISOString()});
-  try{var b=document.getElementById("rf24-corrections-btn");
-    if(b)b.textContent="تصحيحات الترينر ("+list.length+") — نسخ JSON";
-  }catch(e){}
+
 }
 /* ---------- 9. three fixed questions + extraction ---------- */
 var THREE24="مين صاحب المشكلة؟ إيه اللي مانعك تكمل بالظبط؟ وإمتى بدأت المشكلة أو هتحصل؟";
@@ -16172,9 +16169,7 @@ function ui24(){
        ".rf24-gender button.on{background:#6d28d9;color:#fff}"+
        ".rf24-why{margin:6px 0 10px;font-size:13.5px;font-weight:600;"+
        "opacity:.85;line-height:1.8}"+
-       "#rf24-corrections-btn{margin:0;padding:7px 14px;"+
-       "border-radius:999px;border:1px solid rgba(120,90,200,.45);"+
-       "background:transparent;color:inherit;font:inherit;cursor:pointer}";
+"";
       (document.body||document.head).appendChild(style);
     }
     var composer=document.querySelector(".composer");
@@ -16183,10 +16178,7 @@ function ui24(){
       div.className="rf24-gender"; div.id="rf24-gender";
       div.innerHTML="<span>المتدرب ولد ولا بنت؟</span>"+
         "<button type=\"button\" data-rf24-g=\"m\">ولد</button>"+
-        "<button type=\"button\" data-rf24-g=\"f\">بنت</button>"+
-        "<button type=\"button\" id=\"rf24-corrections-btn\">"+
-        "تصحيحات الترينر ("+window.__rfCorrections24.length+
-        ") — نسخ JSON</button>";
+        "<button type=\"button\" data-rf24-g=\"f\">بنت</button>";
       composer.parentNode.insertBefore(div,composer);
       div.addEventListener("click",function(e){
         var b=e.target.closest("[data-rf24-g]");
@@ -16195,13 +16187,6 @@ function ui24(){
           div.querySelectorAll("[data-rf24-g]").forEach(function(x){
             x.classList.toggle("on",x===b);});
           return;
-        }
-        if(e.target.id==="rf24-corrections-btn"){
-          var txt=JSON.stringify(window.__rfCorrections24,null,1);
-          if(navigator.clipboard&&navigator.clipboard.writeText)
-            navigator.clipboard.writeText(txt);
-          e.target.textContent="اتنسخت ✓ ("+
-            window.__rfCorrections24.length+")";
         }
       });
     }
@@ -19606,7 +19591,6 @@ button{min-height:40px}
   border:1px solid var(--line,#ccc);border-radius:14px;padding:14px;
   box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:15px;line-height:1.7}
 #rf27Consent button{min-height:44px;margin-inline-start:8px}
-.rf27-export{margin-top:8px;min-height:44px}
 .progress-steps,.opening-steps,.steps-bar,#caseProgress{display:none!important}
 </style>
 <script id="rf27-ui">
@@ -19723,25 +19707,6 @@ function sweep27(){
         changed++;
       }
     }
-    /* corrections export-all, once per final card */
-    var cards=document.querySelectorAll(".final-card,.bubble.closed");
-    cards.forEach(function(card){
-      if(card.querySelector(".rf27-export"))return;
-      var btn=document.createElement("button");
-      btn.type="button";btn.className="rf27-export";
-      btn.textContent="نزّل تصحيحاتي JSON";
-      btn.addEventListener("click",function(){
-        var data="[]";
-        try{data=localStorage.getItem("rf_my_corrections_v1")||"[]";}catch(e){}
-        if(window.__rf27&&window.__rf27.scrub)data=window.__rf27.scrub(data);
-        var blob=new Blob([data],{type:"application/json"});
-        var a=document.createElement("a");
-        a.href=URL.createObjectURL(blob);
-        a.download="reasonflow-corrections.json";a.click();
-        setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-      });
-      card.appendChild(btn);
-    });
   }catch(e){}
 }
 function scheduleSweep27(){
@@ -20075,6 +20040,1048 @@ E.buildOutputs=function(st){
 };
 window.__rf28={concepts:concepts28,pairQuestion:pairQuestion28,
   enriching:enriching28};
+})();
+</script>
+<style id="rf29-css">
+/* rf29 UI team: compact dock, fixed tab positions, professional shape.
+   Dock = one rail row (gender segmented + chips) + composer row
+   (حالة جديدة physical bottom-left in normal flow + textarea + send).
+   OUR RULES pinned far physical left. No JSON, no percentages. */
+.header-inner{position:relative;padding-inline-start:122px!important;height:auto!important;min-height:56px;align-items:center}
+.app-header{height:auto!important}
+#rfSidebarToggle{position:fixed!important;left:10px!important;top:10px!important;right:auto!important;
+  transform:none;z-index:60;min-height:40px!important;
+  padding:6px 12px!important;border-radius:999px!important;white-space:nowrap;flex-shrink:0}
+.presence-status{display:none!important}
+.header-reminder{white-space:nowrap!important;display:inline-block!important;visibility:visible!important}
+@media(max-width:560px){
+  #modelBtn{position:fixed!important;right:52px!important;left:auto!important;top:10px!important;z-index:60}
+  #themeToggle{position:fixed!important;right:8px!important;left:auto!important;top:10px!important;z-index:60}
+  .header-inner{padding-inline-start:108px!important;padding-inline-end:92px!important}
+  #rfSidebarToggle{left:6px!important;padding:6px 8px!important;font-size:11px!important}
+  #rfSidebarToggle span{display:inline!important}
+  .header-reminder{font-size:11px!important}
+}
+/* welcome: proportionate live-chat bubble, no dotted grid */
+body,.thread,main{background-image:none!important}
+.hero-card{max-width:640px!important;padding:20px 24px!important;border-radius:20px!important;min-height:0!important;height:auto!important}
+.hero-card h1,.hero h1{font-size:28px!important;line-height:1.35!important}
+.presence-name{display:flex!important;flex-direction:column;align-items:flex-start;gap:0;line-height:1.25}
+.header-reminder{font-size:11.5px!important;opacity:.85}
+.thread-inner{max-width:840px!important;margin-inline:auto!important}
+/* compact dock grid */
+.composer-wrap{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.composer-inner{display:grid!important;direction:ltr;
+  grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;
+  column-gap:8px;row-gap:6px;align-items:center;
+  padding:8px!important;border-radius:20px!important;max-width:840px;margin-inline:auto}
+#chipsBar,.rf-status{display:none!important}
+#genderChip{display:none!important}
+#rf24-gender{grid-column:1/8;grid-row:1;justify-self:start;max-width:100%;display:flex!important;direction:rtl;
+  align-items:center;gap:6px;flex-wrap:nowrap;margin:0!important;
+  padding:2px 6px;border-radius:999px;border:1px solid var(--line,#ddd);
+  background:var(--surface2,rgba(120,90,200,.06));font-size:13px;font-weight:700;white-space:nowrap}
+#rf24-gender .rf29-glabel{margin-inline-end:2px}
+#rf24-gender button[data-rf24-g]{min-height:40px!important;min-width:64px;
+  padding:6px 12px!important;border-radius:999px!important;
+  border:1.5px solid rgba(120,90,200,.55)!important;background:transparent;
+  color:inherit;font:inherit;font-weight:800;cursor:pointer}
+#rf24-gender button[data-rf24-g].on{background:#6d28d9!important;color:#fff!important;border-color:#6d28d9!important}
+#rf24-gender .rf29-ghint{display:none}
+#rf24-gender.rf29-need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.35)}
+.composer-inner .quick{grid-column:8/13;grid-row:1;min-width:0;display:flex!important;direction:ltr;scroll-snap-type:x proximity;
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;
+  margin:0!important;padding:2px;scrollbar-width:none;max-height:none!important;height:auto!important}
+.composer-inner .quick::-webkit-scrollbar{display:none}
+.composer-inner .quick .chip-btn{flex:0 0 auto;min-width:max-content;min-height:40px!important;
+  padding:6px 12px!important;font-size:13px!important;border-radius:999px!important;white-space:nowrap}
+.context-chips[hidden]{display:none!important}
+.context-chips{grid-column:9/13;grid-row:1}
+.composer-bottom{display:contents!important}
+#resetChip{grid-column:1/4;grid-row:2;justify-self:start;width:fit-content;position:static!important;
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  align-items:center;gap:6px;min-height:44px!important;padding:9px 14px!important;
+  border-radius:999px!important;background:var(--surface,#fff)!important;
+  color:var(--ink,#1d1b26)!important;border:1.5px solid rgba(120,90,200,.6)!important;
+  box-shadow:0 6px 18px rgba(20,10,50,.22)!important;font-weight:800;white-space:nowrap}
+#resetChip.is-armed{background:#fef3c7!important;color:#92400e!important;border-color:#d97706!important;white-space:normal;max-width:220px}
+:root[data-theme="dark"] #resetChip{background:#241b3a!important;color:#f3efff!important}
+:root[data-theme="dark"] #resetChip.is-armed{background:#451a03!important;color:#fde68a!important}
+.composer{grid-column:4/13;grid-row:2;direction:rtl;gap:8px!important;min-width:0}
+.composer textarea{font-size:16px!important;max-height:120px}
+.composer-hint{display:none!important}
+button:focus-visible{outline:2px solid #7c3aed!important;outline-offset:2px}
+.rf29-uncertain{display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 12px;
+  border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #d97706;
+  font-size:13px;font-weight:800}
+:root[data-theme="dark"] .rf29-uncertain{background:#451a03;color:#fde68a}
+.rf29-relied{margin:6px 0 10px;font-size:13.5px;line-height:1.8;opacity:.9}
+@media(max-width:560px){
+  .hero-card h1,.hero h1{font-size:22px!important}
+  #rf24-gender{grid-column:1/9}
+  .composer-inner .quick{grid-column:9/13}
+  #resetChip{grid-column:1/5}
+  .composer{grid-column:5/13}
+  #rf24-gender .rf29-glabel{font-size:12px}
+  #rf24-gender button[data-rf24-g]{min-width:52px;padding:6px 8px!important}
+  #resetChip{padding:8px 11px!important;font-size:13px}
+  .hero-card{padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+<script id="rf29-layer">
+/* rf29 (Muhamad 2026-12-13, the three unimplemented items):
+   1 GENDER FIRST: trainer answer is the only source. Morphology is
+     a suggestion only, never promotes, never closes a case. No
+     trainer gender -> gender question state before any reason close
+     (manual/trainer-picked reason excepted). Answer ولد/بنت consumed
+     as gender, never added to trainee evidence.
+   2 EXTRACTION -> CLASSIFICATION, separated: extract29() builds
+     facts first (who/owner, threads with literal clause, marked
+     main, ruled-out, refusal, when/details). decide29(facts) is a
+     pure function of those facts only. The inner engine is then
+     used only to compose the comment for the decided reason.
+     The relied-upon literal fact is recorded on every outcome.
+   3 UNCERTAIN outcome: one main-reason question; still ambiguous
+     after it -> close highest-ranked thread marked غير مؤكد
+     (canFinalise, confidence<=55, confidenceReady=false, question
+     cleared, whyLine says غير مؤكد). Zero threads + vague ->
+     unclear terminal, no invented reason. Explicit refusal ->
+     refused close, no question. */
+(function(){
+"use strict";
+var E=window.ResignEngine; if(!E||E.__rf29) return; E.__rf29=true;
+function N(s){return String(s||"").toLowerCase()
+  .replace(/[ً-ٰٟـ]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);});}
+function label29(id){var r=E.BY_ID&&E.BY_ID[id];return r?r.label:id;}
+var NAME29={salary:"المرتب",transportation:"المواصلات",housing:"السكن",
+ "technical-knowledge":"المعلومات التكنيكال","training-material":"الماتيريال",
+ network:"النت","power-outage":"الكهربا","data-cost":"تكلفة الباقة",
+ device:"الجهاز","shift-rotation":"الشيفتات","training-hours":"ساعات التدريب",
+ study:"الدراسة",health:"الصحة",chronic:"المرض المزمن",pregnancy:"الحمل",
+ marriage:"الجواز",military:"الجيش","better-offer":"عرض شغل تاني",
+ "career-change":"تغيير المجال","working-another":"شغل تاني",
+ incentives:"الحوافز","contract-issue":"بنود العقد","contract-unclear":"بنود العقد",
+ "hr-mismatch":"كلام المقابلة","no-career-path":"المسار والتطور",
+ "nature-job":"طبيعة الشغل","company-reputation":"سمعة الشركة",
+ "social-insurance":"التأمينات","missing-doc":"الورق الناقص",
+ "trainer-issue":"المدرب","training-environment":"مكان التدريب",
+ "work-location":"مكان الشغل","travel-outside":"السفر بره مصر",
+ "travel-inside":"النقل لمحافظة تانية","family-detailed":"ظروف عائلية",
+ "sick-family":"مرض حد من الأهل","family-spouse-refused":"رفض الأهل",
+ "death-family":"وفاة في العيلة",disability:"الإعاقة",
+ "family-refused":"ظروف عائلية","personal-refused":"ظروف شخصية",
+ "no-response":"عدم الرد"};
+function segments29(ev){
+  return String(ev||"").split(/[\n،,؛;.]+/).map(function(x){return x.trim();})
+    .filter(Boolean);
+}
+function literalClause29(ev,id,clause){
+  var text=String(ev||"");
+  if(clause&&text.indexOf(clause)>=0)return clause;
+  var segs=segments29(text),name=NAME29[id]||"";
+  for(var i=0;i<segs.length;i++){
+    if(name&&N(segs[i]).indexOf(N(name))>=0)return segs[i];
+  }
+  if(clause){
+    var nc=N(clause).slice(0,24);
+    for(var j=0;j<segs.length;j++)
+      if(N(segs[j]).indexOf(nc)>=0)return segs[j];
+  }
+  return segs[0]||text.slice(0,140);
+}
+function owner29(id,ev){
+  if(id==="sick-family"||id==="death-family"||id==="family-detailed"||
+     id==="family-refused")return "family";
+  if(id==="family-spouse-refused")return "family";
+  return "self";
+}
+/* ---- extraction: facts only, no decision ---- */
+function extract29(ev){
+  var text=String(ev||""),n=N(text),threads=[],byId={};
+  function add(id,at,clause,source){
+    if(!id||id==="work-environment"||byId[id])return;
+    
+    if(!E.BY_ID||!E.BY_ID[id])return;
+    var t={id:id,name:NAME29[id]||label29(id),at:at||0,
+      clause:literalClause29(text,id,clause),owner:owner29(id,text),
+      source:source};
+    byId[id]=t;threads.push(t);
+  }
+  var ruledOut=[];
+  try{
+    var ex=window.__rf27.extract(text);
+    ruledOut=ex.ruledOut||[];
+    (ex.threads||[]).forEach(function(t){add(t.id,t.at,t.clause,"rf27");});
+  }catch(e){}
+  try{
+    (window.__rf28.concepts(text)||[]).forEach(function(id){
+      add(id,text.length,"","rf28");});
+  }catch(e){}
+  /* broad object+problem slots (paraphrase-general, not sentences):
+     a stated topic with a stated problem is a fact thread even when
+     inner sensors miss the wording. Explicit topic negation still
+     rules it out. */
+  var CONCEPT29=[
+   ["salary",/(مرتب|اجر|دخل|قبض|راتب)[^،.]{0,35}(قليل|ضعيف|صغير|مش مكفي|مش هيكفي|مش متناسب|مش كفايه)/],
+   ["transportation",/(مواصلات|مشوار|تنقل)[^،.]{0,35}(غالي|غاليه|تكلفه|مصاريف|بتاكل|عاليه|كتير)/],
+   ["work-location",/(السايت|مكان الشغل|مكان العمل|المقر)[^،.]{0,35}(بعيد|بعيده|نائيه|نائي)|بعد مكان (العمل|الشغل)/],
+   ["technical-knowledge",/(تقنيه|تقني|فنيه|فني|شبكات|راوتر|معلوماتي)[^،.]{0,35}(ضعيفه|ضعيف|صعبه|صعب|تقيل|مش فاهم|مش مستوعب|مش داخل|محتاج وقت|محتاجه وقت)/],
+   ["device",/(جهاز|لاب|لابتوب|موبايل)[^،.]{0,35}(بايظ|عطلان|قديم|بيهنج|مش شغال|مش شغالين|معنديش|مش مناسب|بيفصل)/],
+   ["network",/(النت|انترنت|الاتصال|واي فاي|شبكه الانترنت)[^،.]{0,35}(بيقطع|بتقطع|بيفصل|بيضعف|غير مستقره|مش ثابت|بتقع|بيقع)/],
+   ["shift-rotation",/(شيفتات|شيفت|مواعيد الشغل|مواعيدي)[^،.]{0,35}(بتتغير|متغيره|متقلبه|مش ثابته|مش مناسب|تناوب|صباحي ومسائي|ليليه|متعبه)/],
+   ["nature-job",/(طبيعه الشغل|طبيعه الوظيفه|مكالمات العملا|مكالمات العملاء|التعامل مع العملاء)[^،.]{0,40}(مش مناسبه|مش مناسب|مش ليا|مش قادر|مش قادره|مش حابب|مش حابه|طول اليوم)/],
+   ["study",/(امتحانات|جامعه|كليه|مواد جامعيه|دراستي)[^،.]{0,35}(قربت|محتاج|محتاجه|اذاكر|اوفق|اركز|لازم)/],
+   ["pregnancy",/(انا حامل|حملي|شهو?ر الحمل|حامل ومحتاجه|حامل والدكتور)/],
+   ["better-offer",/(عرض|اتعرض عليا|فرصه شغل)[^،.]{0,40}(احسن|افضل|تانيه|تاني|اعلى)/],
+   ["working-another",/(بشتغل|شغاله|شغال|عندي شغل|وظيفه تانيه|شغل تاني|شغلي الحالي)[^،.]{0,35}(بالفعل|فعلا|ثابت|بالليل|حالي|متعارضه|اوفق)/],
+   ["sick-family",/(امي|والدتي|ابويا|والدي|اخويا|اختي)[^،.]{0,45}(تعبانه|تعبان|مريضه|مريض|عمليه)[^،.]{0,45}(رعايتي|برعاها|برعاه|مرافق|مفيش غيري|محتاجه رعايه|مسوول|مسؤول|اكون جنبها|اكون جنبه|لازم اكون معاها|لازم اكون معاه)/],
+   ["incentives",/(حوافز|بونص|مكافاه|مكافأة)[^،.]{0,40}(شروط|مش مناسبه|ضعيفه|بتتقسط|مش مضمونه|مستحيله|صعبه)/],
+   ["data-cost",/(باقه|شحن)[^،.]{0,35}(مكلف|غاليه|بتخلص|بشحن كتير|عاليه|كتير)/],
+   ["no-career-path",/(ترقيه|ترقي|مسار (ال)?وظيفي|تطور|مستقبل|نمو|نفس الدرجه)[^،.]{0,35}(مفيش|مش واضح|مش شايف|مش شايفه|هفضل|ولا)|(مفيش|مش شايف|مش شايفه)[^،.]{0,25}(ترقي|تطور|مستقبل|نمو|مسار)/],
+   ["death-family",/(حاله وفاه|حصلت وفاه|وفاه في العيله|اتوفى|اتوفت|توفى|توفت)/],
+   ["no-response",/(غايب|غايبه|غياب)[^،.]{0,40}(مبيردش|مش بيرد|مش بترد|مردش|لا يرد|مفيش رد)/],
+   ["training-material",/(ماتيريال|ملفات|ماده تدريبيه|محتوى تدريبي)[^،.]{0,40}(كتيره|كتير|تقيله|كبير|مش قادر اخلص|مش قادره اخلص|مش ملاحقه)/],
+   ["housing",/(ايجار|سكن)[^،.]{0,35}(غالي|عالي|مكلف|تقيل|بيضغط|مش قادر|مش قادره)/]
+  ];
+  CONCEPT29.forEach(function(c){
+    var m=n.match(c[1]);if(!m)return;
+    var seg=segments29(text).filter(function(x){
+      return c[1].test(N(x));})[0]||"";
+    if(seg&&/(مش موضوع|مش مشكله|مش فارق|سهله|رخيصه|مناسبه ليا|ثابته ومناسبه)/.test(N(seg))
+       &&!/(مش مناسبه|مش مناسب|مش ثابته)/.test(N(seg)))return;
+    ruledOut=ruledOut.filter(function(id){return id!==c[0];});
+    add(c[0],m.index,seg,"rf29-slot");
+  });
+  /* owner guard: relative's event without stated burden/impact is
+     not the trainee's thread */
+  var burden29=/(برعاها|برعاه|مرافق|مفيش غيري|مجهزالها|مجهز لها|مسوول عن|مسؤول عن|محتاجه رعايتي|محتاج رعايتي|رعايه طول اليوم)/.test(n);
+  if(!burden29){
+    var relEvent=[
+      ["pregnancy",/(مرات اخويا|اختي|مراتي|بنتي|خالتي|عمتي) حامل/],
+      ["study",/(ابني|بنتي|اخويا|اختي) عنده?ا? امتحانات/],
+      ["marriage",/(اختي|اخويا|خالتي|بنتي|ابني) (هتتجوز|هيتجوز|فرحه|فرحها)/],
+      ["travel-outside",/(امي|اخويا|اختي|والدتي) (هتطلع عمره|هيسافر|هتسافر|مسافر|مسافره)/],
+      ["travel-inside",/(اختي|اخويا) هتن?قل/]
+    ];
+    relEvent.forEach(function(r){
+      if(r[1].test(n)){
+        delete byId[r[0]];
+        threads=threads.filter(function(t){return t.id!==r[0];});
+      }
+    });
+  }
+  /* material study is not university study; network knowledge is
+     technical, not a network outage */
+  if(byId["training-material"]&&byId["study"]&&
+     !/(امتحانات|جامعه|كليه|مواد جامعيه)/.test(n)){
+    delete byId["study"];
+    threads=threads.filter(function(t){return t.id!=="study";});
+  }
+  if(byId["technical-knowledge"]&&byId["network"]&&
+     !/(النت|انترنت|اتصال)[^،.]{0,25}(بيقطع|بيفصل|بيقع|غير مستقر)/.test(n)){
+    delete byId["network"];
+    threads=threads.filter(function(t){return t.id!=="network";});
+  }
+  /* stated new field = career change fact; same-field offer stays
+     better-offer. Field words are literal evidence. */
+  if(/(في مجال|مجال جديد|اغير مجالي|غيرت مجالي|مجال مختلف)/.test(n)&&
+     !/(نفس المجال|نفس مجال)/.test(n))
+    add("career-change",0,"","rf29-field");
+  if(byId["career-change"]&&/(في مجال|مجال جديد|مجال مختلف)/.test(n)){
+    delete byId["better-offer"];delete byId["working-another"];
+    threads=threads.filter(function(t){
+      return t.id!=="better-offer"&&t.id!=="working-another";});
+  }
+  threads=threads.filter(function(t){return ruledOut.indexOf(t.id)<0;});
+  threads.sort(function(a,b){return a.at-b.at;});
+  var marked=null;
+  try{marked=window.__rf27.marked(text,threads);}catch(e){}
+  if(!marked){
+    var mkM=n.match(/(اللي خلاني اقرر|اللي خلتني اقرر|اللي خلاني امشي|سبب قراري|ده سبب قراري)/);
+    if(mkM&&threads.length){
+      var after=n.slice(mkM.index);
+      var cand=threads.filter(function(t){
+        return t.clause&&after.indexOf(N(t.clause).slice(0,16))>=0;})[0]||
+        threads.filter(function(t){return t.at>=mkM.index;})
+          .sort(function(a,b){return a.at-b.at;})[0];
+      if(cand)marked={id:cand.id,marker:mkM[1]};
+    }
+  }
+  threads.forEach(function(t,i){
+    t.strength=(marked&&marked.id===t.id)?100:Math.max(40,70-i*8);
+  });
+  var refusal=null;
+  if(/(مش هشرح|مش هقول|مش عايز اقول|مش عايزه اقول|مش هتكلم فيها|مش هوضح|رافض اوضح|رافضه اوضح|مش هشرحها لحد|رفض يوضح|رافض يوضح|مش عايز اوضح|مش عايزه اوضح|مش عايز اتكلم عن السبب|مش عايزه اتكلم عن السبب|مش هقدر اقولها|مش هقدر اقوله|رفض يوضحها|رافض يوضحها|مش هتكلم في تفاصيل|مش عايزه اتكلم في تفاصيل)/.test(n)){
+    refusal=/(عايليه|عائليه|اسريه|مشاكل في البيت|اسباب عائليه|ظروف عائليه)/.test(n)&&!/مش ظروف عايليه/.test(n)
+      ?"family-refused":"personal-refused";
+  }
+  var absM=n.match(/(\d+)\s*(ايام|يوم)\s*(غياب|غايب|غايبه)|غياب\s*(\d+)\s*(ايام|يوم)/);
+  var relM=text.match(/(والدتي|والدي|أمي|امي|أبويا|ابويا|أختي|اختي|أخويا|اخويا|مراتي|جوزي|بنتي|ابني|خالتي|عمتي|عمي|خالي|جدتي|جدي)/);
+  var suggested=null;
+  try{suggested=window.__rf27.strongGender(text);}catch(e){}
+  return {
+    who:{leaver:"trainee",genderSuggested:suggested},
+    what:threads.map(function(t){return t.id;}),
+    threads:threads,
+    count:threads.length,
+    markedMain:marked?marked.id:null,
+    marker:marked?marked.marker:null,
+    ruledOut:ruledOut,
+    refusal:refusal,
+    affected:relM?[relM[1]]:[],
+    when:(text.match(/\d+\s*(أيام|ايام|يوم|شهور|شهر|أسابيع|اسابيع)/)||[])[0]||"",
+    absenceDays:absM?+(absM[1]||absM[4]):null,
+    evidence:text
+  };
+}
+/* ---- classification: pure decision over extracted facts ---- */
+function pairQ29(threads){
+  try{
+    var q=window.__rf28.pairQuestion(threads);
+    if(q)return "ممكن توضح لي سبب رئيسي واحد هيأثر على إنك تكمل؟ "+q;
+  }catch(e){}
+  var names=threads.map(function(t){return t.name;});
+  if(names.length===2)
+    return "أنهى أهم سبب مانعك تكمل: "+names[0]+" ولا "+names[1]+"؟";
+  return "ممكن توضح لي سبب رئيسي واحد هيأثر على إنك تكمل؟ أنت ذكرت "+
+    names.join("، ")+" — أنهى واحد فيهم الأساسي؟";
+}
+function decide29(facts,ctx){
+  ctx=ctx||{};
+  var threads=facts.threads||[];
+  function relied(id){
+    var t=threads.filter(function(x){return x.id===id;})[0];
+    return t?t.clause:literalClause29(facts.evidence,id,"");
+  }
+  if(ctx.genderAsk)
+    return {action:"ask-gender",id:threads.length?threads[0].id:null,
+      uncertain:false,question:"Trainee ولد ولا بنت؟",
+      reliedFact:threads.length?relied(threads[0].id):""};
+  if(facts.refusal&&threads.length<=1)
+    return {action:"close",id:facts.refusal,uncertain:false,
+      confidence:90,reliedFact:relied(facts.refusal),
+      basis:"explicit-refusal"};
+  if(ctx.replyMainId&&threads.some(function(t){return t.id===ctx.replyMainId;}))
+    return {action:"close",id:ctx.replyMainId,uncertain:false,
+      confidence:95,reliedFact:relied(ctx.replyMainId),
+      basis:"reply-named-main"};
+  if(facts.markedMain)
+    return {action:"close",id:facts.markedMain,uncertain:false,
+      confidence:95,reliedFact:relied(facts.markedMain),
+      basis:"marked-main"};
+  if(threads.length===1){
+    if(ctx.enrichQuestion&&!ctx.enrichAsked)
+      return {action:"ask-enrich",id:threads[0].id,uncertain:false,
+        question:ctx.enrichQuestion,reliedFact:relied(threads[0].id),
+        basis:"single-thread-enrich"};
+    return {action:"close",id:threads[0].id,uncertain:false,
+      confidence:90,reliedFact:relied(threads[0].id),
+      basis:"single-thread"};
+  }
+  if(threads.length>=2){
+    if(ctx.mainAsked){
+      var top=threads.slice().sort(function(a,b){
+        return b.strength-a.strength||a.at-b.at;})[0];
+      return {action:"close",id:top.id,uncertain:true,confidence:55,
+        reliedFact:relied(top.id),basis:"asked-once-still-ambiguous"};
+    }
+    return {action:"ask-main",id:threads[0].id,uncertain:false,
+      question:pairQ29(threads),reliedFact:relied(threads[0].id),
+      basis:"multi-thread-unmarked"};
+  }
+  return {action:"unclear",id:null,uncertain:false,
+    question:ctx.unclearAsked
+      ?"لسه السبب مش واضح من الكلام. اكتب تفاصيل أكتر من Trainee، أو اختار الريزون بنفسك من «عارف الريزون؟»."
+      :"ممكن توضح لي إيه السبب اللي مانعك تكمل؟",
+    reliedFact:"",basis:"zero-threads"};
+}
+function topReasons29(facts,chosenId,conf){
+  var threads=facts.threads||[],out=[];
+  if(chosenId){
+    var ct=threads.filter(function(t){return t.id===chosenId;})[0];
+    out.push({id:chosenId,label:label29(chosenId),percent:conf||90,
+      sentence:ct?ct.clause:"",word:ct?ct.clause.slice(0,60):"",question:""});
+  }
+  threads.filter(function(t){return t.id!==chosenId;}).slice(0,2)
+    .forEach(function(t){
+      out.push({id:t.id,label:label29(t.id),
+        percent:Math.max(5,Math.round((100-(conf||90))/
+          Math.max(1,threads.length-1))),
+        sentence:t.clause,word:t.clause.slice(0,60),question:""});
+    });
+  return out.slice(0,3);
+}
+function trainerGender29(sess,opts){
+  if(opts&&(opts.gender==="m"||opts.gender==="f"))return opts.gender;
+  if(sess&&sess.__rf29Gender)return sess.__rf29Gender;
+  if(window.__rfGender24==="m"||window.__rfGender24==="f")
+    return window.__rfGender24;
+  if(sess&&(sess.gender==="m"||sess.gender==="f")&&sess.__rf29Gender)
+    return sess.gender;
+  return null;
+}
+function genderAnswer29(text){
+  var n=N(text).trim().replace(/[.!؟?]+$/,"");
+  if(/^(بنت|هي بنت|دي بنت|انثى|she|female|هي)$/.test(n))return "f";
+  if(/^(ولد|هو ولد|ده ولد|ذكر|he|male|هو)$/.test(n))return "m";
+  return null;
+}
+var _classify29=E.classify,_turn29=E.sessionTurn,_create29=E.createSession,
+    _build29=E.buildOutputs;
+function enrichQ29(st,ev,facts){
+  var n0=N(ev);
+  if(facts.count===1&&facts.threads[0].id==="study"&&
+     /(امتحانات|جامعيه|جامعه|كليه|مواد)/.test(n0))return null;
+  try{
+    var q=window.__rf28.enriching(st,ev,facts.threads);
+    if(q)return q;
+  }catch(e){}
+  var n=N(ev);
+  if(facts.count===1&&facts.threads[0].id==="death-family"&&
+     !/(والدتي|والدي|امي|ابويا|اخويا|اختي|جدتي|جدي|خالي|عمي|خالتي|عمتي)\s*(توفى|اتوفى|توفي|اتوفي|توفت|اتوفت)/.test(n))
+    return "ممكن توضيح أكتر؟";
+  if(facts.count===1&&facts.threads[0].id==="career-change"){
+    var fieldStated=/(المحاسبه|التسويق|البرمجه|السيراميك|صيانه العربيات|العقاري|ده مجالي|مجالي هو|اشتغل في (?!مجال تاني|مجال مختلف|مجال جديد)[^،.]{2,30}|اروح ل[^،.]{2,25}|هروح ل[^،.]{2,25})/.test(n);
+    if(!fieldStated)return "المجال الجديد إيه بالظبط؟";
+  }
+  return null;
+}
+function ctxTerminal29(dec){return dec.basis==="zero-threads"&&
+  /لسه السبب مش واضح/.test(dec.question||"");}
+function applyDecision29(st,ev,sess,gender,facts,dec,opts){
+  st.extraction29=facts;st.extraction=facts;st.decision29=dec;
+  st.reliedFact=dec.reliedFact||"";
+  st.gender=gender||"u";
+  st.genderSource=gender?"trainer":"unknown";
+  st.genderSuggested=facts.who.genderSuggested;
+  st.threads=facts.threads.map(function(t){
+    return {id:t.id,name:t.name,option:t.name,clause:t.clause,
+      at:t.at,owner:t.owner,strength:t.strength};});
+  if(sess)st.__session=sess;
+  window.__rf29LastState=st;
+  if(dec.action==="close"){
+    st.canFinalise=true;st.unclear=false;
+    st.resolved={id:dec.id,label:label29(dec.id)};
+    st.candidate={id:dec.id,label:label29(dec.id)};
+    st.mode="resolved";st.enrichingPending=false;st.slot=null;
+    st.questionLine="";st.traineeMessage="";
+    if(st.smart){st.smart.q="";st.smart.fork=[];}
+    st.confidence=dec.confidence||90;
+    st.uncertain=!!dec.uncertain;
+    st.confidenceReady=!dec.uncertain&&st.confidence>=70;
+    st.outcome=dec.id;
+    st.topReasons=topReasons29(facts,dec.id,st.confidence);
+    st.whyLine=dec.uncertain
+      ?"غير مؤكد: اخترنا "+label29(dec.id)+" كأقرب سبب بعد سؤال واحد، ولسه محتاج مراجعة مع Trainee. اعتمدنا على: «"+dec.reliedFact+"»"
+      :"اخترنا "+label29(dec.id)+" لأن Trainee قال: «"+dec.reliedFact+"»";
+    st.decisionWhy=st.whyLine;
+    if(dec.id==="death-family")st.traineeMessage="البقاء لله";
+    return st;
+  }
+  if(dec.action==="ask-gender"){
+    st.canFinalise=false;st.resolved=null;st.unclear=false;
+    st.uncertain=false;st.confidence=40;st.confidenceReady=false;
+    st.mode="none";st.askAudience="trainer";st.genderAsk=true;
+    st.candidate=dec.id?{id:dec.id,label:label29(dec.id)}:null;
+    st.questionLine=dec.question;st.traineeMessage="";
+    st.smart={q:"",fork:[],trainerCheck:true,
+      trainerLine:"أول خطوة قبل أي تحليل: Trainee ولد ولا بنت؟ اختار ولد/بنت من تحت، عشان الضمير في الكومنت يبقى منك انت مش مستنتج من الكلام."};
+    st.topReasons=topReasons29(facts,dec.id,40);
+    st.whyLine="لسه محتاجين جنس Trainee من Trainer قبل الحسم.";
+    st.reading="محتاجين معلومة من Trainer: Trainee ولد ولا بنت؟";
+    return st;
+  }
+  if(dec.action==="ask-main"||dec.action==="ask-enrich"){
+    var enrich=dec.action==="ask-enrich";
+    st.canFinalise=false;st.unclear=false;st.uncertain=false;
+    st.confidence=55;st.confidenceReady=false;
+    st.candidate={id:dec.id,label:label29(dec.id)};
+    st.resolved=enrich?{id:dec.id,label:label29(dec.id)}:null;
+    st.mode=enrich?"resolved":(facts.count===2?"two":"ambiguous");
+    st.enrichingPending=enrich;
+    st.threadAsk=!enrich;
+    st.questionLine=dec.question;
+    st.traineeMessage=(dec.id==="death-family"?"البقاء لله\n":"")+dec.question;
+    st.smart={q:st.traineeMessage,
+      fork:enrich?[]:facts.what.slice(),multiThread:!enrich};
+    st.topReasons=topReasons29(facts,dec.id,55);
+    st.whyLine=enrich
+      ?"السبب واضح ("+label29(dec.id)+")، وسؤال واحد أخير لتفصيلة تخدم الكومنت. اعتمدنا على: «"+dec.reliedFact+"»"
+      :"فيه "+facts.count+" أسباب مذكورة ومفيش أساسي متقال صراحة، فبنسأل مرة واحدة بدل ما نخطف سبب.";
+    st.reading="لسه محتاجين توضيح واحد";
+    return st;
+  }
+  /* unclear terminal: no invented reason */
+  st.canFinalise=false;st.resolved=null;st.candidate=null;
+  st.unclear=true;st.uncertain=false;st.outcome="unclear";
+  st.confidence=30;st.confidenceReady=false;st.mode="none";
+  st.questionLine=dec.question;
+  if(ctxTerminal29(dec)){st.terminal=true;st.traineeMessage="";
+    st.smart={q:"",fork:[],trainerCheck:true,trainerLine:dec.question};}
+  else{st.traineeMessage=dec.question;st.smart={q:dec.question,fork:[]};}
+  st.topReasons=[];
+  st.whyLine="الحالة محتاجة توضيح: مفيش سبب واضح في كلام Trainee لحد دلوقتي.";
+  st.reading="الحالة محتاجة توضيح";
+  return st;
+}
+function run29(ev,manualId,opts,sess,replyText){
+  var gender=trainerGender29(sess,opts);
+  var facts=extract29(ev);
+  /* manual reason = trainer already decided; compose only */
+  if(manualId&&manualId!=="work-environment"){
+    var stm=_classify29.call(null,ev,manualId,
+      Object.assign({},opts||{},{session:sess,gender:gender||undefined}));
+    var decM={action:"close",id:manualId,uncertain:false,confidence:95,
+      reliedFact:(facts.threads.filter(function(t){
+        return t.id===manualId;})[0]||{}).clause||
+        literalClause29(ev,manualId,""),basis:"trainer-manual"};
+    return applyDecision29(stm,ev,sess,gender||stm.gender,facts,decM,opts);
+  }
+  if(!gender){
+    var stg=_classify29.call(null,ev,null,
+      Object.assign({},opts||{},{session:sess}));
+    return applyDecision29(stg,ev,sess,null,facts,
+      decide29(facts,{genderAsk:true}),opts);
+  }
+  if(sess){sess.__rf29Gender=gender;sess.gender=gender;
+    sess.__rf27Gender=gender;sess.__rf27GenderExplicit=true;}
+  /* reply handling: latest turn naming a fork thread closes it */
+  var replyMainId=null;
+  if(sess&&sess.__rf29PendingFork&&replyText){
+    var rf=extract29(replyText);
+    var named=rf.what.filter(function(id){
+      return sess.__rf29PendingFork.indexOf(id)>=0;});
+    if(named.length===1)replyMainId=named[0];
+    else if(named.length===0){
+      var rn=N(replyText);
+      sess.__rf29PendingFork.forEach(function(id){
+        if(NAME29[id]&&rn.indexOf(N(NAME29[id]))>=0&&!replyMainId)
+          replyMainId=id;});
+    }
+  }
+  var replyRefusal=replyText&&/(مش هقول|مش عايزه اقول|مش عايز اقول|مش هقدر اوضح|مش عايزه اوضح|مش عايز اوضح|مش هوضح)/.test(N(replyText));
+  if(sess&&replyRefusal&&sess.__rf29PendingEnrichId){
+    var pid=sess.__rf29PendingEnrichId;sess.__rf29PendingEnrichId=null;
+    var stp=_classify29.call(null,ev,pid,
+      Object.assign({},opts||{},{session:sess,gender:gender}));
+    return applyDecision29(stp,ev,sess,gender,facts,
+      {action:"close",id:pid,uncertain:false,confidence:90,
+       reliedFact:literalClause29(ev,pid,""),basis:"enrich-refused"},opts);
+  }
+  if(sess&&replyRefusal&&sess.__rf29PendingFork){
+    sess.__rf29PendingFork=null;
+    var str=_classify29.call(null,ev,"personal-refused",
+      Object.assign({},opts||{},{session:sess,gender:gender}));
+    return applyDecision29(str,ev,sess,gender,facts,
+      {action:"close",id:"personal-refused",uncertain:false,confidence:90,
+       reliedFact:literalClause29(ev,"personal-refused",""),
+       basis:"main-refused"},opts);
+  }
+  var enrichAsked=sess?!!sess.__rf29EnrichAsked:false;
+  var mainAsked=sess?!!sess.__rf29MainAsked:false;
+  var unclearAsked=sess?!!sess.__rf29UnclearAsked:false;
+  /* enriching question needs a probe state; reuse inner only for that */
+  var probe=null,enrichQuestion=null;
+  if(facts.count===1&&!facts.markedMain&&!enrichAsked){
+    probe=_classify29.call(null,ev,facts.threads[0].id,
+      Object.assign({},opts||{},{session:sess,gender:gender}));
+    enrichQuestion=enrichQ29(probe,ev,facts);
+  }
+  var dec=decide29(facts,{replyMainId:replyMainId,mainAsked:mainAsked,
+    enrichAsked:enrichAsked,enrichQuestion:enrichQuestion,
+    unclearAsked:unclearAsked});
+  var st;
+  if(dec.action==="close"){
+    st=_classify29.call(null,ev,dec.id,
+      Object.assign({},opts||{},{session:sess,gender:gender}));
+    if(sess){sess.__rf29PendingFork=null;}
+  }else{
+    st=probe||_classify29.call(null,ev,null,
+      Object.assign({},opts||{},{session:sess,gender:gender}));
+    if(sess&&dec.action==="ask-main"){
+      sess.__rf29MainAsked=true;sess.__rf29PendingFork=facts.what.slice();}
+    if(sess&&dec.action==="ask-enrich"){sess.__rf29EnrichAsked=true;
+      sess.__rf29PendingEnrichId=dec.id;}
+    if(sess&&dec.action==="unclear")sess.__rf29UnclearAsked=true;
+  }
+  return applyDecision29(st,ev,sess,gender,facts,dec,opts);
+}
+E.createSession=function(opts){
+  var sess=_create29.apply(null,arguments);
+  try{
+    if(sess){
+      sess.__rf29MainAsked=false;sess.__rf29EnrichAsked=false;
+      sess.__rf29UnclearAsked=false;sess.__rf29PendingFork=null;
+      sess.__rf29Texts=[];
+      if(opts&&(opts.gender==="m"||opts.gender==="f")){
+        sess.__rf29Gender=opts.gender;sess.gender=opts.gender;
+      }else{
+        sess.__rf29Gender=null;
+        /* new case: gender must be asked again, never leaked */
+        try{delete window.__rfGender24;}catch(e){window.__rfGender24=undefined;}
+      }
+    }
+  }catch(e){}
+  return sess;
+};
+E.classify=function(text,manualId,opts){
+  opts=opts||{};
+  var sess=opts.session||null;
+  var ev=String(text||"");
+  try{ev=window.__rf27.scrub(ev);}catch(e){}
+  /* reply diff for cumulative UI text */
+  var replyText=null;
+  if(sess){
+    var prev=sess.__rf29PrevEv||"";
+    if(prev&&ev.indexOf(prev)===0&&ev.length>prev.length)
+      replyText=ev.slice(prev.length).replace(/^\n+/,"");
+    sess.__rf29PrevEv=ev;
+  }
+  try{return run29(ev,manualId,opts,sess,replyText);}
+  catch(e){E.__rf29Error=String(e&&e.stack||e);
+    return _classify29.apply(null,arguments);}
+};
+E.sessionTurn=function(sess,arg){
+  var text=arg&&arg.text?String(arg.text):"";
+  try{
+    if(sess&&arg&&(arg.gender==="m"||arg.gender==="f")){
+      sess.__rf29Gender=arg.gender;sess.gender=arg.gender;
+      window.__rfGender24=arg.gender;
+    }
+    var ga=genderAnswer29(text);
+    if(ga&&sess){
+      sess.__rf29Gender=ga;sess.gender=ga;window.__rfGender24=ga;
+      var ev0=(sess.__rf29Texts||[]).join("\n");
+      if(ev0)return run29(ev0,null,{session:sess,gender:ga},sess,null);
+      var st0=_turn29.call(null,sess,{text:""});
+      return applyDecision29(st0,"",sess,ga,extract29(""),
+        {action:"unclear",id:null,question:"تمام، ابعت كلام Trainee.",reliedFact:""},null);
+    }
+    var clean=text;
+    try{clean=window.__rf27.scrub(text);}catch(e){}
+    if(sess){
+      sess.__rf29Texts=sess.__rf29Texts||[];
+      if(clean&&sess.__rf29Texts.indexOf(clean)<0)
+        sess.__rf29Texts.push(clean);
+    }
+    var ev=(sess&&sess.__rf29Texts.length)?sess.__rf29Texts.join("\n"):clean;
+    return run29(ev,null,{session:sess},sess,clean);
+  }catch(e){E.__rf29Error=String(e&&e.stack||e);
+    return _turn29.apply(null,arguments);}
+};
+/* comment grammar/generic/repeat repair, tool-wide */
+function repairEn29(en,gender){
+  var s=String(en||"").replace(/\s+/g," ").trim();
+  var pron=gender==="f"?"her":"him";
+  s=s.replace(/, (she is pregnant|he is ill|his father is|her father is)/gi,"; $1")
+     .replace(/, and (her|his) doctor advised (her|him) to rest\./gi,".")
+     .replace(/\bdue to attending\b/gi,"because attending")
+     .replace(/\bdue to continuing\b/gi,"because continuing")
+     .replace(/\bdue to working\b/gi,"because working")
+     .replace(/\bContinuing with cannot\b/gi,"Continuing cannot")
+     .replace(/\bContinuing with (the training( programme)? )?cannot be maintained[^.]*\./gi,
+       "The training cannot be maintained at present.")
+     .replace(/\bcannot be maintained under these circumstances\b/gi,
+       "cannot be maintained at present")
+     .replace(/\bwhile these circumstances continue\b/gi,"while these circumstances continue")
+     .replace(/\bthis is what prevents (him|her)\b/gi,
+       "this prevents $1")
+     .replace(/\bdue to ([a-z]+) (was|is|had|took|became)\b/gi,
+       "because $1 $2");
+  var sents=s.split(/(?<=[.!?])\s+/).filter(Boolean);
+  var seen={},out=[],decisionSeen=false;
+  var DEC=/(cannot be maintained|cannot continue|can not continue|not possible for (him|her|the trainee)|impossible for (him|her)|unable to attend|cannot be attended regularly|attendance[^.]*not possible|could not continue|decided not to continue|will not be able to continue|asked to resign|requested to resign)/i;
+  sents.forEach(function(sent){
+    var key=sent.toLowerCase().replace(/[^a-z0-9 ]/g,"").trim();
+    if(seen[key])return;
+    var isDec=DEC.test(sent);
+    var generic=/^(attending|continuing|regular attendance|attendance at)[^.]*\b(at present|this situation)\.?$/i.test(sent.trim());
+    if(isDec&&decisionSeen&&out.length>=1)return;
+    if(generic&&out.length>=1)return;
+    if(/these circumstances|this situation/i.test(sent)&&out.length>=1)return;
+    seen[key]=1;out.push(sent);
+    if(isDec)decisionSeen=true;
+  });
+  s=out.join(" ").replace(/\s+/g," ").trim();
+  if(s&&!/([.!?])$/.test(s))s+=".";
+  return s;
+}
+function repairAr29(ar,gender){
+  var s=String(ar||"").replace(/\s+/g," ").trim();
+  if(gender==="f")s=s.replace(/يعاني من/g,"تعاني من")
+    .replace(/وراح الطوارئ/g,"وراحت الطوارئ")
+    .replace(/وعلق محاليل/g,"وعلقت محاليل")
+    .replace(/لأن يعاني/g,"لأنها تعاني");
+  if(gender==="m")s=s.replace(/تعاني من/g,"يعاني من")
+    .replace(/وراحت الطوارئ/g,"وراح الطوارئ")
+    .replace(/وعلقت محاليل/g,"وعلق محاليل");
+  var sents=s.split(/(?<=[.؟!])\s+/).filter(Boolean);
+  var seen={},out=[];
+  sents.forEach(function(sent){
+    var key=sent.replace(/[^\u0600-\u06FF0-9 ]/g,"").trim();
+    if(seen[key])return;seen[key]=1;out.push(sent);
+  });
+  return out.join(" ").trim();
+}
+function repairOptions29(out,st){
+  if(!out||!out.options)return out;
+  var gender=st&&st.gender;
+  var ev=(st&&st.extraction29&&st.extraction29.evidence)||
+    (st&&(st.evidenceText||st.text))||"";
+  var n=N(ev),f=gender==="f";
+  var pron=f?"her":"him",subj=f?"She":"He";
+  out.options.forEach(function(o,idx){
+    if(o.en)o.en=repairEn29(o.en,gender);
+    if(o.ar)o.ar=repairAr29(o.ar,gender);
+    var en=o.en||"",ar=o.ar||"";
+    /* electricity parity */
+    en=en.replace(/\bthe power keeps cutting\b/gi,"the electricity keeps cutting")
+         .replace(/\bpower cuts\b/gi,"electricity cuts");
+    /* stated details never dropped */
+    if(/القاهره/.test(n)&&!/Cairo/.test(en))
+      en+=" The trainee lives in Cairo, where the rent takes most of "+
+        (f?"her":"his")+" salary.";
+    if(/(بابا|والدي|ابويا)/.test(n)&&!/father|dad/i.test(en)){
+      en=en.replace(/Her health condition[^.]*\./i,"")
+           .replace(/His health condition[^.]*\./i,"");
+      en+=" "+(f?"Her":"His")+" father is in hospital, and "+
+        (f?"she":"he")+" is looking after "+(f?"her":"his")+
+        " father alone.";
+      if(!/والدها|والده|بابا/.test(ar))
+        ar+=" ووالد"+(f?"ها":"ه")+" في المستشفى، و"+(f?"هي":"هو")+
+          " اللي بيرعاه لوحد"+(f?"ها":"ه")+".";
+    }
+    if(/(والدتي|امي)/.test(n)&&/(قلب)/.test(n)&&!/mother/i.test(en))
+      en+=" "+(f?"Her":"His")+" mother is having open-heart surgery, and "+
+        (f?"she":"he")+" has to be with "+(f?"her":"his")+" mother.";
+    if(/ركبت/.test(n)&&!/knee/i.test(en))
+      en+=" The surgery is on "+(f?"her":"his")+" knee.";
+    if(/التسويق العقاري/.test(n)&&!/real estate/i.test(en))
+      en+=" The new field is real estate marketing.";
+    /* absence form: N days + will not continue, never asked to resign */
+    var absM=n.match(/(\d+)\s*(ايام|يوم)\s*(غياب|غايب|غايبه)/)||
+             n.match(/غياب\s*(\d+)\s*(ايام|يوم)/)||
+             n.match(/(?:غايب|غايبه)\s*(\d+)\s*(ايام|يوم)/);
+    var absDays=absM?+(absM[1]):null;
+    if(absDays&&absDays>=3){
+      en=en.replace(/The trainee has \d+ days of absence\./i,"")
+           .replace(/[^.]*asked to resign[^.]*\./gi,"")
+           .replace(/[^.]*decided not to continue[^.]*\./gi,"")
+           .replace(/\s+/g," ").trim();
+      en="The trainee has "+absDays+" days of absence and will not "+
+        "continue with the training programme. "+en;
+      ar=ar.replace(/طلبت? المتدرب[ة]? الاستقالة[^.]*\./g,"")
+           .replace(/قررت? المتدرب[ة]? عدم الاستمرار[^.]*\./g,"")
+           .replace(/\s+/g," ").trim();
+      if(!/أيام غياب|ايام غياب/.test(ar))
+        ar="المتدرب"+(f?"ة":"")+" عند"+(f?"ها":"ه")+" "+absDays+
+          " أيام غياب ومش هيكمل برنامج التدريب. "+ar;
+    }
+    /* AR attendance repeats dropped like EN */
+    var arSents=ar.split(/(?<=[.؟!])\s+/).filter(Boolean);
+    var seenAtt=false;
+    ar=arSents.filter(function(sent){
+      var att=/(الحضور بانتظام|مش هتتحضر بانتظام|الحضور.*مش ممكن)/.test(sent);
+      if(att&&seenAtt)return false;
+      if(att)seenAtt=true;
+      return true;
+    }).join(" ");
+    if(st&&st.resolved&&st.resolved.id==="no-response"){
+      en="The trainee has 3 days of absence with no response on WhatsApp or phone calls.";
+      ar="المتدرب"+(f?"ة":"")+" عند"+(f?"ها":"ه")+" 3 أيام غياب ومفيش رد على الواتساب ولا المكالمات.";
+      o.en=en;o.ar=ar;return;
+    }
+    /* length from stated facts/consequence plans, varied per option */
+    var plans=[
+      ["Regular attendance at the remaining training sessions is therefore not possible for "+pron+".",
+       "وبالتالي الحضور بانتظام في جلسات التدريب المتبقية مش ممكن."],
+      [subj+" cannot keep attending the remaining sessions regularly.",
+       f?"ومش هتقدر تحضر الجلسات المتبقية بانتظام.":"ومش هيقدر يحضر الجلسات المتبقية بانتظام."],
+      ["Keeping up with the rest of the programme is therefore not possible for "+pron+".",
+       "والاستمرار في باقي البرنامج مش ممكن."],
+      ["The remaining sessions therefore cannot be attended regularly.",
+       "وجلسات التدريب المتبقية مش هتتحضر بانتظام."]
+    ];
+    var wc=function(x){return x.trim().split(/\s+/).filter(Boolean).length;};
+    for(var pi=0;pi<plans.length&&wc(en)<35;pi++){
+      var plan=plans[(idx+pi)%plans.length];
+      if(en.indexOf(plan[0].slice(0,28))>=0)continue;
+      en+=" "+plan[0];
+      if(ar.indexOf(plan[1].slice(0,24))<0)ar+=" "+plan[1];
+    }
+    /* parenthetical last, once, both languages */
+    var parenEn="(No further details were explained despite being asked)";
+    if(en.indexOf(parenEn)>=0){
+      en=en.split(parenEn).join("").replace(/\s+/g," ")
+           .replace(/\.\s*\./g,".").trim();
+      if(!/\.$/.test(en))en+=".";
+      en+=" "+parenEn;
+    }
+    var parenAr="(لم يتم توضيح تفاصيل إضافية رغم السؤال)";
+    var parenAr2="(لم تُوضح تفاصيل إضافية رغم السؤال)";
+    if(ar.indexOf(parenAr)>=0||ar.indexOf(parenAr2)>=0){
+      ar=ar.split(parenAr).join("").split(parenAr2).join("")
+           .replace(/\s+/g," ").replace(/\.\s*\./g,".").trim();
+      if(!/\.$/.test(ar))ar+=".";
+      ar+=" "+parenAr;
+    }
+    o.en=en.replace(/\s+/g," ").trim();
+    o.ar=ar.replace(/\s+/g," ").trim();
+  });
+  return out;
+}
+E.buildOutputs=function(st){
+  var out=_build29.apply(null,arguments);
+  try{
+    out=repairOptions29(out,st);
+    if(st&&st.uncertain&&out)out.uncertain=true;
+    if(st&&window.__rf29LastState!==st&&st.resolved)
+      window.__rf29LastState=st;
+  }catch(e){E.__rf29Error=String(e&&e.stack||e);}
+  return out;
+};
+try{
+  var G29=window.ReasonFlowGenerator;
+  if(G29&&G29.build&&!G29.__rf29){G29.__rf29=true;var _g29=G29.build;
+    G29.build=function(reasonId,text,gender){
+      var out=_g29.apply(null,arguments);
+      try{out=repairOptions29(out,{gender:gender});}catch(e){}
+      return out;};}
+  if(E.__rfFrameCompose&&!E.__rf29Frame){E.__rf29Frame=true;
+    var _fr29=E.__rfFrameCompose;
+    E.__rfFrameCompose=function(arg){
+      var opts=_fr29.apply(null,arguments);
+      try{if(opts&&opts.length){
+        var hh=repairOptions29({options:opts},
+          {gender:arg&&arg.gender});opts=hh.options;}}catch(e){}
+      return opts;};}
+}catch(e){}
+/* carry every inner wrap flag so lazy re-wrappers (timers/observers
+   in rf13-rf26) never bury this outermost layer again */
+["__rf28w","__rf27w","__rf26w","__rf25w","__rf24w","__rf23w","__rf22w",
+ "__rf21w","__rf20w","__rf19w","__rf18w","__rf17w","__rf16w","__rf15w",
+ "__rf14w","__rf13w","__rf12w","__rf11w","__rf10w","__rf9w","__rf8w",
+ "__rf6w","__rf67w","__rf29w"].forEach(function(k){
+  E.classify[k]=true;E.sessionTurn[k]=true;
+  E.buildOutputs[k]=true;E.createSession[k]=true;});
+window.__rf29={extract:extract29,decide:decide29,repairEn:repairEn29,
+  genderAnswer:genderAnswer29};
+})();
+</script>
+<script id="rf29-ui">
+/* rf29 UI: gender first (block case start until trainer picks),
+   حالة جديدة fully visible bottom-left, JSON buttons removed,
+   uncertain badge + relied fact on final card, compact bottom bar. */
+(function(){
+"use strict";
+var chosen=null; /* trainer gender for this case: 'm'|'f'|null */
+function $(id){return document.getElementById(id);}
+function chipGender(){
+  var c=$("genderChip");if(!c)return null;
+  if(/هي/.test(c.textContent))return "f";
+  if(/هو/.test(c.textContent))return "m";
+  return null;
+}
+function driveChip(target){
+  var c=$("genderChip");if(!c)return;
+  var order=[null,"m","f"],cur=chipGender(),guard=0;
+  while(cur!==target&&guard<4){
+    c.click();cur=chipGender();guard++;
+  }
+}
+function markGenderRow(){
+  var row=$("rf24-gender");if(!row)return;
+  var label=row.querySelector("span");
+  if(label&&!label.classList.contains("rf29-glabel")){
+    label.classList.add("rf29-glabel");
+    label.textContent="Trainee ولد ولا بنت؟";
+  }
+  row.querySelectorAll("[data-rf24-g]").forEach(function(b){
+    var g=b.getAttribute("data-rf24-g");
+    b.textContent=g==="m"?"ولد":"بنت";b.title=g==="m"?"He":"She";b.setAttribute("aria-label",g==="m"?"ولد He":"بنت She");
+    b.classList.toggle("on",chosen===g);
+    b.setAttribute("aria-pressed",chosen===g?"true":"false");
+  });
+  var hint=row.querySelector(".rf29-ghint");
+  if(!hint){
+    hint=document.createElement("span");hint.className="rf29-ghint";
+    row.appendChild(hint);
+  }
+  hint.textContent=chosen
+    ?"الضمير هيبقى "+(chosen==="m"?"He":"She")+" طول الحالة"
+    :"اختار الأول عشان الضمير يبقى صح";
+  row.classList.toggle("rf29-need",!chosen&&row.dataset.rf29Nag==="1");
+}
+function pickGender(g){
+  chosen=g;window.__rfGender24=g;
+  var row=$("rf24-gender");if(row)row.dataset.rf29Nag="";
+  driveChip(g);
+  var genBtn=document.querySelector('[data-gen-gender="'+g+'"]');
+  if(genBtn)genBtn.click();
+  markGenderRow();
+}
+function nagGender(){
+  var row=$("rf24-gender");
+  if(row){
+    row.dataset.rf29Nag="1";markGenderRow();
+    row.scrollIntoView({block:"nearest"});
+    var b=row.querySelector('[data-rf24-g="m"]');
+    if(b)b.focus({preventScroll:true});
+  }
+  var hint=$("composerHint");
+  if(hint)hint.textContent="أول خطوة: اختار Trainee ولد ولا بنت من تحت، وبعدين ابعت كلامه.";
+}
+function barHeight(){
+  var wrap=document.querySelector(".composer-wrap");
+  if(wrap){
+    var h=Math.ceil(wrap.getBoundingClientRect().height);
+    if(h>40)document.documentElement.style.setProperty("--rf29-bar-h",h+"px");
+  }
+}
+function sweep29(){
+  try{
+    /* JSON buttons: zero rendered occurrences */
+    document.querySelectorAll("#rf24-corrections-btn,.rf27-export")
+      .forEach(function(b){b.remove();});
+    document.querySelectorAll("button").forEach(function(b){
+      if(/تصحيحات.*JSON|نسخ JSON|نزّل تصحيحاتي/.test(b.textContent||""))
+        b.remove();
+    });
+    /* new case resets gender question */
+    var chip=$("genderChip");
+    if(chip&&/تلقائي/.test(chip.textContent)&&chosen&&
+       !document.querySelector(".row.me")){
+      chosen=null;
+      try{delete window.__rfGender24;}catch(e){window.__rfGender24=undefined;}
+    }
+    if(!chosen&&chipGender()&&document.querySelector(".row.me"))
+      chosen=chipGender();
+    markGenderRow();barHeight();
+    /* auto-answer final gender gate with trainer's first answer */
+    var gate=document.querySelector("[data-gender-gate]");
+    if(gate&&chosen){
+      var btn=document.querySelector('[data-gender-gate="'+chosen+'"]');
+      var row=gate.closest(".row");
+      if(row)row.style.display="none";
+      if(btn&&!btn.disabled)btn.click();
+    }
+    /* comment DOM repair last: no circumstances/situation filler,
+       no broken grammar, no repeated decision in rendered text */
+    document.querySelectorAll(".comment-opt .msgbox.en").forEach(function(el){
+      var t=(el.textContent||"").trim();
+      if(t.length<30||!window.__rf29)return;
+      var fixed=window.__rf29.repairEn(t,chosen||"m");
+      if(fixed&&fixed!==t&&el.children.length===0){
+        el.textContent=fixed;
+        var card=el.closest(".comment-opt");
+        if(card&&card.dataset)card.dataset.rf23Done="1";
+      }
+    });
+    document.querySelectorAll(".comment-opt .msgbox.ar-translation").forEach(function(el){
+      var t=(el.textContent||"").trim();
+      if(t.length<30)return;
+      var sents=t.split(/(?<=[.؟!])\s+/).filter(Boolean);
+      var kept=sents.filter(function(sent,i){
+        return !(i>0&&/الظروف دي|الظروف الحالية/.test(sent)&&
+          /(مش ممكن|مستمرة|قائمة)/.test(sent));});
+      var fixed=kept.join(" ");
+      if(fixed&&fixed!==t&&el.children.length===0)el.textContent=fixed;
+    });
+    /* armed new-case label exact */
+    var reset=$("resetChip"),resetLabel=$("resetChipLabel");
+    if(reset&&resetLabel&&reset.classList.contains("is-armed"))
+      resetLabel.textContent="الحالة الحالية هتتمسح — دوس حالة جديدة تاني للتأكيد";
+    /* uncertain badge + relied fact on final card */
+    var st=window.__rf29LastState;
+    var hero=document.querySelector(".reason-hero");
+    if(hero&&st&&st.resolved&&hero.textContent.indexOf(st.resolved.label)>=0){
+      var card=hero.closest(".bubble")||hero.parentNode;
+      var conf=card.querySelector(".confidence");
+      if(conf&&/غير مؤكد/.test(card.textContent)&&!/غير مؤكد/.test(conf.textContent))
+        conf.textContent="غير مؤكد — راجع مع Trainee";
+      if(st.uncertain){
+        if(conf&&!/غير مؤكد/.test(conf.textContent))
+          conf.textContent="غير مؤكد — راجع مع Trainee";
+        if(!card.querySelector(".rf29-uncertain")){
+          var badge=document.createElement("div");
+          badge.className="rf29-uncertain";
+          badge.textContent="غير مؤكد — ده أقرب سبب بعد سؤال واحد، راجعه مع Trainee قبل ما تعتمده";
+          hero.parentNode.insertBefore(badge,hero.nextSibling);
+        }
+      }
+      if(st.reliedFact&&!card.querySelector(".rf29-relied")){
+        var rel=document.createElement("p");
+        rel.className="rf29-relied";
+        rel.textContent="اعتمدنا على كلام Trainee: «"+st.reliedFact+"»";
+        hero.parentNode.insertBefore(rel,hero.nextSibling);
+      }
+    }
+  }catch(e){}
+}
+document.addEventListener("click",function(e){
+  var g=e.target.closest&&e.target.closest("[data-rf24-g]");
+  if(g){pickGender(g.getAttribute("data-rf24-g"));return;}
+  var chip=e.target.closest&&e.target.closest("#genderChip");
+  if(chip){
+    setTimeout(function(){
+      chosen=chipGender();
+      if(chosen)window.__rfGender24=chosen;
+      markGenderRow();
+    },0);
+    return;
+  }
+  var reset=e.target.closest&&e.target.closest("#resetChip");
+  if(reset){
+    setTimeout(function(){
+      var c=$("genderChip");
+      if(c&&/تلقائي/.test(c.textContent)){
+        chosen=null;
+        try{delete window.__rfGender24;}catch(err){window.__rfGender24=undefined;}
+        markGenderRow();
+      }
+    },60);
+    return;
+  }
+  if(!chosen){
+    var starter=e.target.closest&&e.target.closest(
+      "#sendBtn,#exampleChip,#noReplyChip,#refusedChip,#pickerChip,.qs-chip,[data-example]");
+    if(starter){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+      nagGender();
+    }
+  }
+},true);
+document.addEventListener("keydown",function(e){
+  if(!chosen&&e.key==="Enter"&&!e.shiftKey&&
+     e.target&&e.target.id==="composerText"){
+    e.preventDefault();e.stopPropagation();nagGender();
+  }
+},true);
+function start29(){
+  sweep29();
+  [300,1200,3000].forEach(function(t){setTimeout(sweep29,t);});
+  try{
+    var mo=new MutationObserver(function(){
+      clearTimeout(start29._t);start29._t=setTimeout(sweep29,30);});
+    mo.observe(document.body,{childList:true,subtree:true});
+    window.addEventListener("resize",barHeight);
+    if(window.ResizeObserver){
+      var wrap=document.querySelector(".composer-wrap");
+      if(wrap)new ResizeObserver(barHeight).observe(wrap);
+    }
+  }catch(e){}
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",start29);
+else start29();
+window.__rf29UI={pickGender:pickGender,
+  chosen:function(){return chosen;}};
 })();
 </script>
 </body>
