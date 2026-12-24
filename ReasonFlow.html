@@ -5471,12 +5471,16 @@ function factsOf(note) {
     /* a named condition is a medical fact whether or not he uses the word «مريض»: «عندي جلطة في المخ» */
     const condHit = (typeof COND === "object") ? Object.keys(COND).filter(function (k) { return n.indexOf(k) > -1; })[0] : null;
     if (condHit) {
+      const KINFEM = /^(والدتي|والدتى|امي|أمي|امى|أمى|ام|أم|والده|والدة|اخت|أخت|اخته|أخته|ابنتي|ابنتى|بنتي|بنتى|جده|جدة|جدتي|جدتى|زوجه|زوجة|زوجتي|زوجتى|خالتي|خالتى|عمتي|عمتى)$/;
+      const kinWord = kin ? String(kin[0] || "") : "";
       add({ type: "illness", span: s, kin: kin, kinSurface: kin ? kinSurface(s, kin[0]) : null, condition: COND[condHit],
+            kinAdj: kinWord && KINFEM.test(kinWord) ? "مريضة" : "مريض",
             own: !kin, stillTired: /لسه بتعبان|لسه تعبان/.test(n), cares: /برعاه|براعي|بقعد معاه/.test(n) });
     }
     const illOwn = /عندي|عندى|معايا|مصاب|بعاني|سخون|مريض|مرض|وجع|بيوجع|إنه تعبان|انه تعبان|هو تعبان|هي تعبانه|جسمي/.test(n);
     if (/تعبان|تعبانه|مريض|مريضه|سخونيه|مرض|وجع|بيوجع/.test(n) && !/عمليه/.test(n) && (kin || illOwn)) {
       add({ type: "illness", span: s, kin: kin, kinSurface: kin ? kinSurface(s, kin[0]) : null, condition: cond, fever: /سخون/.test(n),
+            kinAdj: kin && /^(والدتي|والدتى|امي|أمي|امى|أمى|ام|أم|والده|والدة|اخت|أخت|اخته|أخته|ابنتي|ابنتى|بنتي|بنتى|جده|جدة|جدتي|جدتى|زوجه|زوجة|زوجتي|زوجتى|خالتي|خالتى|عمتي|عمتى)$/.test(String(kin[0] || "")) ? "مريضة" : "مريض",
             stillTired: /لسه بتعبان|لسه تعبان/.test(n), cares: /برعاه|براعي|بقعد معاه/.test(n) });
     }
     const ownMark = /عندي|عندى|معايا|انا عندي|مصاب|بعاني|بشرب دوا|التحاليل|مرض مزمن|مزمن/.test(n);
@@ -10228,11 +10232,44 @@ function rfConseqSeparate(ids, text) {
   return null;
 }
 
+var RFB_CUE_SHAPE = {
+    network: /الصوت (بيقطع|يقطع|بيتكسر|مشوش|بيختفي|يوصل متقطع)|الصفحة تخرجني|المنصة تفصلني|الاتصال يهبط|الشرح يتأخر|الصورة (بتجمد|بتثبت|بتقف|بتقطع)|خروج تلقائي|علامة التحميل|الاتصال (يبطأ|بيبطأ|بيقطع|بيقع)|الفيديو يثبت|البرنامج يطلعني|الشبكة (تقع|بتقع)/,
+    "external-training": /مكتب (سفر|خدمات|توظيف|خاص)|دفعت (فلوس|لمكتب|مبلغ|عربون|لمركز|لشركة|ل|مركز)|وعدني|وعدتني|وعدوني/,
+    "work-location": /بعيد(ة|ه)? عن بيتي|الطريق بياخد|مش قادر أوصل|مش قادرة اوصل|مش قادر اوصل|مقر الشغل|بالنسبة لسكني|ناحية تانية|ناحيه تانيه|الفرع اللي|في الطرف التاني|الطرف التانى|حي تاني|حي تانى|ناحية|الموقع اللي|بعيد عن (منطقتي|منطقتى|البيت)|منطقة تانية|منطقه تانيه/,
+    "public-service": /جهة حكومية|جهه حكوميه|مكتب حكومي|جهة عامة|جهه عامه|مواعيد حضور|تعيين/,
+    transportation: /مصاريف (الركوب|المواصلات|الطريق)|الطريق محتاج|الوصول له محتاج|مواصلات/,
+    "nature-job": /كله مكالمات|المكالمات|متابعة أرقام|مكالمات مع العملاء|طبيعة الشغل|طبيعه الشغل/,
+    "working-another": /بفتح (المحل|محل)|وردية مسائية في محل|محل تصليح|شغل تاني ثابت|شغل تانى ثابت/,
+    "better-offer": /(اتقبلت|قبلوني|مكانين|عرض شغل|عرض تاني|شغل تاني)[\s\S]{0,90}(بيدفع|مرتب|راتب|اكتر|أكتر|أعلى|اعلى|فلوس)/,
+    salary: /(المرتب|الراتب|مرتب|راتب)[\s\S]{0,60}(مش|قليل|اقل|أقل|مش مناسب|مش كفاية|متوقع|مش زي)/,
+    housing: /دفعة|إيجار|ايجار|مقدم|سكن/,
+    marriage: /فرحي|جواز|هتجوز|هتتجوز|الزواج/,
+    "shift-rotation": /بيتبدل|بتتبدل|بدري ومتأخر|وقت بداية الدوام|ورديات/,
+    health: /تعب|مريض|وجع|ألم|الم|عملية|عمليه|مستشفى|الدكتور|الطبيب/,
+    "sick-family": /مريض|تعبان|رعاية|بساعد|محتاج/,
+    incentives: /بونص|حوافز|كوميشن|عمولة|تارجت/,
+    "training-hours": /ساعات|مواعيد|بدري|بيطول|دوام/,
+    "training-material": /الملفات|المادة|الشرح|الوحدة|الدرس/,
+    "technical-knowledge": /تقني|المفاهيم|المصطلحات|مش فاهم|مش مستوعب/,
+    chronic: /مزمن|مستمرة|من سنين|حالة صحية/,
+    device: /جهاز|موبايل|لابتوب|تابلت|شاشة|شاشه/,
+    "data-cost": /باقة|باقه|سعة|سعه|نت|إنترنت|انترنت/
+};
+function rfCueShape(id, txt) { var re = RFB_CUE_SHAPE[id]; return !!(re && re.test(norm(String(txt || "")))); }
+
 function decideV2Core(caseObj) {
   const gender = caseObj && caseObj.gender;
   const fem = /^f/i.test(String(gender || "")) || gender === "أنثى" || gender === "انثى";
-  const texts = ((caseObj && caseObj.messages) || []).map(function (m) { return (m && m.text) || ""; }).join(" . ").trim();
   const answers = (caseObj && caseObj.answers) || [];
+  /* Main, 2026-12-25: whatever the trainer types at a question IS the answer. The trainer knows
+     facts the trainee's note never says («شغل تاني في مجال مختلف مجال السيارات» names a field the
+     note does not), so the answer is part of the record and the reason's evidence, exactly like a
+     second note. Before this a typed answer was stored and then ignored, the note was classified
+     again, the same question came back, and the repeat guard parked the case. */
+  const ansText = answers.filter(function (a) { return a.kind === "main" && !a.id && a.text && String(a.text).trim(); })
+    .map(function (a) { return String(a.text).trim(); }).pop() || "";
+  const texts = (((caseObj && caseObj.messages) || []).map(function (m) { return (m && m.text) || ""; }).join(" . ").trim()
+    + (ansText ? " . " + ansText : "")).trim();
   const picked = answers.filter(function (a) { return a.kind === "main" && a.id; }).pop();
   const evidence = texts;
   const ctx = { fem: fem };
@@ -10297,6 +10334,19 @@ function activityOnly(text) {
       medBare = !(medOwn.part || medOwn.condition || medOwn.hospital || medOwn.stay || medOwn.inWeeks || medOwn.stillTired) && !medEffect && !otherNamed;
     }
   }
+  /* an offer the trainee accepted and a field change named in the same breath are one reason:
+     the offer is the reason, the field is where it is. Collapsed before any question is built. */
+  /* «بعيدة عن بيتي / الطريق بياخد ساعتين» is Work Location evidence; without a cost word it is
+     not Transportation */
+  var PLACE_FAR_RE = /بعيد(ة|ه)? عن بيتي|بعيد عن البيت|مش قادر أوصل|مش قادرة اوصل|مش قادر اوصل|الطريق بياخد/;
+  var MONEY_COST_RE = /مصاريف|بيدفع|بدفع|تكلفة|المرتب كله بيروح|جنيه/;
+  var PLACE_SOFT = found.every(function (f) { return ["transportation", "training-environment", "work-location", "shift-rotation"].indexOf(f.id) > -1; });
+  if (PLACE_SOFT && PLACE_FAR_RE.test(norm(String(texts || ""))) && !MONEY_COST_RE.test(norm(String(texts || "")))) {
+    found = [{ id: "work-location", score: 2, spans: [String(texts || "")] }];
+  }
+  if (found.length > 1 && found.some(function (f) { return f.id === "better-offer"; }) && found.some(function (f) { return f.id === "career-change"; })) {
+    found = found.filter(function (f) { return f.id !== "career-change"; });
+  }
   if (!found.length) {
     if (medOwn && !medBare) found = [{ id: "health", score: 3, spans: [String(texts || "")] }];
     else if (!medOwn && medKin) found = [{ id: "sick-family", score: 3, spans: [String(texts || "")] }];
@@ -10316,7 +10366,10 @@ function activityOnly(text) {
     var MONEY_OK = /(مش مشكلة|مش المشكلة|مفيش مشكلة|المرتب كويس|الراتب كويس|المرتب مناسب|مش شاكي)/;
     var OFFER = /(اتقبلت|اتقبل|قبلوني|عرض شغل|عرض تاني|عرض تانى|مكانين|شركتين|شغل تاني|شغل تانى|وظيفة تانية|وظيفه تانيه|اوفر)/;
     var PAYCMP = /(بيدفع اكتر|بيدفع أكتر|بيدفعون اكتر|مرتب اعلي|مرتب أعلى|مرتب اكبر|مرتب أكبر|فلوس اكتر|فلوس أكتر|اعلي|أعلى|اكتر|أكتر|زياده|زيادة|فرق كبير|الفرق كبير|بيفرق)/;
+    var PLACE_FAR = /بعيد(ة|ه)? عن بيتي|بعيد عن البيت|مش قادر أوصل|مش قادرة اوصل|مش قادر اوصل|الطريق بياخد/;
+    var MONEY_COST = /مصاريف|بيدفع|بدفع|تكلفة|المرتب كله بيروح|جنيه/;
     if (OFFER.test(rn) && PAYCMP.test(rn)) found = [{ id: "better-offer", score: 2, spans: [String(texts || "")] }];
+    else if (PLACE_FAR.test(rn) && !MONEY_COST.test(rn)) found = [{ id: "work-location", score: 2, spans: [String(texts || "")] }];
     else if (MONEY.test(rn) && NEG.test(rn) && !MONEY_OK.test(rn)) found = [{ id: "salary", score: 2, spans: [String(texts || "")] }];
   }
   /* His rules over closed vocabularies (24 Dec): the THINGS a note names decide the reason, so a
@@ -10340,6 +10393,10 @@ function activityOnly(text) {
     var tStrong = /(شيفت|وردية|ورديه|الورديات|مواعيد العمل|يوم راحة|يوم اجازة|بالتبديل|بيتبدل|ساعات العمل|التدريب اليومي)/.test((V.time || []).join(" "));
     if (tStrong && has("job")) vcand.push("working-another");
     else if (tStrong) vcand.push("training-hours");
+    if (vcand.length > 1) {
+      var vShape = vcand.filter(function (id) { return rfCueShape(id, texts); });
+      if (vShape.length === 1) vcand = vShape;
+    }
     if (vcand.length === 1) found = [{ id: vcand[0], score: 2, spans: [String(texts || "")] }];
     else if (vcand.length > 1) {
       var lbl = function (id) { var r = REASONS_TABLE.reasons.find(function (x) { return x.id === id; }); return { id: id, label: r ? r.label : id }; };
@@ -10368,7 +10425,10 @@ function activityOnly(text) {
     if (hits.length === 1) {
       found = [{ id: hits[0].id, score: hits[0].hits, spans: hits[0].spans }];
     } else if (hits.length > 1) {
-      const top = hits.filter(function (h) { return h.hits === hits[0].hits; });
+      let top = hits.filter(function (h) { return h.hits === hits[0].hits; });
+      /* the candidate whose own words are in the note wins over one that cannot point at them */
+      const topShape = top.filter(function (h) { return rfCueShape(h.id, texts); });
+      if (topShape.length === 1) top = topShape;
       const sep = rfConseqSeparate(top.map(function (h) { return h.id; }), cn);
       if (sep && byId[sep]) found = [{ id: sep, score: byId[sep].hits, spans: byId[sep].spans }];
       else {
@@ -10411,31 +10471,10 @@ function activityOnly(text) {
   var cueFactTypes = factsOfNote.map(function (f) { return f.type; });
   /* the SHAPE of the evidence, not one phrase for another: each pattern covers a family of
      wordings a trainer actually writes for that reason */
-  var CUE_SHAPE = {
-    network: /الصوت (بيقطع|يقطع|بيتكسر|مشوش|بيختفي|يوصل متقطع)|الصفحة تخرجني|المنصة تفصلني|الاتصال يهبط|الشرح يتأخر|الصورة (بتجمد|بتثبت|بتقف|بتقطع)|خروج تلقائي|علامة التحميل|الاتصال (يبطأ|بيبطأ|بيقطع|بيقع)|الفيديو يثبت|البرنامج يطلعني|الشبكة (تقع|بتقع)/,
-    "external-training": /مكتب (سفر|خدمات|توظيف|خاص)|دفعت (فلوس|لمكتب|مبلغ|عربون|لمركز|لشركة|ل|مركز)|وعدني|وعدتني|وعدوني/,
-    "work-location": /مقر الشغل|بالنسبة لسكني|ناحية تانية|ناحيه تانيه|الفرع اللي|في الطرف التاني|الطرف التانى|حي تاني|حي تانى|ناحية|الموقع اللي|بعيد عن (منطقتي|منطقتى|البيت)|منطقة تانية|منطقه تانيه/,
-    "public-service": /جهة حكومية|جهه حكوميه|مكتب حكومي|جهة عامة|جهه عامه|مواعيد حضور|تعيين/,
-    transportation: /مصاريف (الركوب|المواصلات|الطريق)|الطريق محتاج|الوصول له محتاج|مواصلات/,
-    "nature-job": /كله مكالمات|المكالمات|متابعة أرقام|مكالمات مع العملاء|طبيعة الشغل|طبيعه الشغل/,
-    "working-another": /بفتح (المحل|محل)|وردية مسائية في محل|محل تصليح|شغل تاني ثابت|شغل تانى ثابت/,
-    housing: /دفعة|إيجار|ايجار|مقدم|سكن/,
-    marriage: /فرحي|جواز|هتجوز|هتتجوز|الزواج/,
-    "shift-rotation": /بيتبدل|بتتبدل|بدري ومتأخر|وقت بداية الدوام|ورديات/,
-    health: /تعب|مريض|وجع|ألم|الم|عملية|عمليه|مستشفى|الدكتور|الطبيب/,
-    "sick-family": /مريض|تعبان|رعاية|بساعد|محتاج/,
-    incentives: /بونص|حوافز|كوميشن|عمولة|تارجت/,
-    "training-hours": /ساعات|مواعيد|بدري|بيطول|دوام/,
-    "training-material": /الملفات|المادة|الشرح|الوحدة|الدرس/,
-    "technical-knowledge": /تقني|المفاهيم|المصطلحات|مش فاهم|مش مستوعب/,
-    chronic: /مزمن|مستمرة|من سنين|حالة صحية/,
-    device: /جهاز|موبايل|لابتوب|تابلت|شاشة|شاشه/,
-    "data-cost": /باقة|باقه|سعة|سعه|نت|إنترنت|انترنت/
-  };
   var cueOk = function (id) {
     var want = REQ_FACT[id];
     if (!want) return true;
-    if (CUE_SHAPE[id] && CUE_SHAPE[id].test(norm(String(evidence || "")))) return true;
+    if (rfCueShape(id, evidence)) return true;
     if (want.some(function (t) { return cueFactTypes.indexOf(t) > -1; })) return true;
     var row = REASONS_TABLE.reasons.find(function (r) { return r.id === id; });
     if (row && row.signals) {
@@ -10455,6 +10494,16 @@ function activityOnly(text) {
   if (picked) {
     const row = REASONS_TABLE.reasons.find(function (r) { return r.id === picked.id; });
     return { action: "close", reasonId: picked.id, row: row, spans: spansOf(picked.id), ctx: ctx, evidence: evidence, facts: found };
+  }
+
+  /* the trainer already answered the main question by typing. Whatever he wrote is the answer, so the
+     case moves on with the reason it supports - the top reason the record gives when the words name
+     none of them. It never asks the same question a second time. */
+  if (ansText && found.length) {
+    var pt2 = matchReasons(ansText);
+    var best = (pt2 && pt2.length) ? pt2[0] : found[0];
+    var rowB = REASONS_TABLE.reasons.find(function (r) { return r.id === best.id; });
+    return { action: "close", reasonId: best.id, row: rowB, spans: spansOf(best.id), ctx: ctx, evidence: evidence, facts: found };
   }
 
   /* one reason wins over another only where the sheet says so */
@@ -10496,6 +10545,12 @@ function activityOnly(text) {
       return !CAUSE_CTX.test(norm((f.spans || []).join(" ")));
     });
   }
+  /* when two reasons are live but only one has its evidence in the note, the one with evidence is
+     the answer: a second candidate that cannot point at its own words is not a rival */
+  if (found.length > 1 && typeof cueOk === "function") {
+    var withCue = found.filter(function (f) { return cueOk(f.id); });
+    if (withCue.length >= 1) found = withCue;
+  }
   /* two reasons that each have their own fact in the note are two real complaints: the trainer picks */
   const RFACT = {
     "salary": ["salary"], "hr-mismatch": ["hrmis"], "transportation": ["commute"], "housing": ["rent"],
@@ -10517,6 +10572,10 @@ function activityOnly(text) {
   /* «ظروف شخصية» is the personal refusal, «ظروف عائلية» is the family one: the words decide */
   if (found.some(function (f) { return f.id === "personal-refused"; }) && /ظروف شخصيه|ظروف شخصية|شخصي|نفسي|مش جاهزه|مش جاهزة|مش جاهز/.test(norm(String(evidence || "")))) {
     found = found.filter(function (f) { return f.id === "personal-refused"; });
+  }
+  /* an offer the trainee accepted and a field change named in the same breath are one reason */
+  if (found.length > 1 && found.some(function (f) { return f.id === "better-offer"; }) && found.some(function (f) { return f.id === "career-change"; })) {
+    found = found.filter(function (f) { return f.id !== "career-change"; });
   }
   if (found.length > 1 && found.some(function (f) { return f.id === "family-refused"; }) && found.some(function (f) { return f.id === "personal-refused"; })) {
     const fr = found.find(function (f) { return f.id === "family-refused"; });
@@ -10547,7 +10606,7 @@ function activityOnly(text) {
       "salary": /مرتب|راتب|سالاري/,
       "hr-mismatch": /انترفيو|مقابله|مقابلة|قالوا|اتقال/,
       "better-offer": /عرض|شغل تاني|شغل تانى|مرتب اعلي|مرتب أعلى|احسن من|أحسن من/,
-      "career-change": /مجال|كارير|اوبر|أوبر|مشروع|فرصة شغل|فرصه شغل/
+      "career-change": /مجال مختلف|مجال تاني|مجال تانى|كارير|اوبر|أوبر|مشروع|فرصة شغل|فرصه شغل/
     };
     if (PAIR[f0.id] && words <= 16 && PAIR_EVID[PAIR[f0.id]] && PAIR_EVID[PAIR[f0.id]].test(String(evidence || ""))) {
       const p = found.concat([{ id: PAIR[f0.id], spans: f0.spans, strength: f0.strength }]);
@@ -10644,6 +10703,15 @@ function rfAbsenceDaysOf(caseObj, texts) {
   return null;
 }
 function decideV2(caseObj) {
+  /* the trainer can pick the reason himself («أنا عارف السبب»): that pick IS the reason, and the
+     classifier does not get to overrule it */
+  if (caseObj && caseObj.manualReason) {
+    var rr = REASONS_TABLE.reasons.filter(function (r) { return r.id === caseObj.manualReason; })[0];
+    caseObj = Object.assign({}, caseObj, {
+      answers: [{ kind: "main", id: caseObj.manualReason, label: rr ? rr.label : caseObj.manualReason }]
+        .concat((caseObj.answers || []).filter(function (a) { return !(a && a.kind === "main"); }))
+    });
+  }
   var d = decideV2Core(caseObj);
   var texts = ((caseObj && caseObj.messages) || []).map(function (m) { return (m && m.text) || ""; }).join(" . ");
   var days = rfAbsenceDaysOf(caseObj, texts);
@@ -10667,6 +10735,14 @@ function decideV2(caseObj) {
   d.ctx.absDays = days;
   if (days >= 3 && noReply) { d.action = "close"; d.reasonId = "no-response"; d.status = "Terminated"; }
   else d.status = days >= 3 ? "Absentism" : "Resigned";
+  /* a reason the bank has no sentence for does not close: the trainer is asked instead of being
+     shown a comment about something else */
+  if (d && d.action === "close" && typeof bankComment === "function" && !bankComment(d)) {
+    var lbl2 = function (id) { var r = REASONS_TABLE.reasons.find(function (x) { return x.id === id; }); return { id: id, label: r ? r.label : id }; };
+    return { action: "ask", kind: "main", reasons: d.reasonId ? [lbl2(d.reasonId)] : [], ctx: d.ctx || {},
+             evidence: d.evidence, facts: d.facts || [],
+             question: "ممكن توضح تفاصيل السبب في كلام المتدرب؟" };
+  }
   return d;
 }
 
@@ -11061,12 +11137,12 @@ var RFB_FACT = {
   },
   illness: {
     _: { en: ["A family member is ill."], ar: ["أحد أفراد الأسرة مريض."] },
-    "kin,kinSurface": { en: ["{His} {kin} is ill."], ar: ["{kinAr} مريض."] },
+    "kin,kinSurface": { en: ["{His} {kin} is ill."], ar: ["مرض {kinAr}."] },
     "condition": { en: ["{He} is ill."], ar: ["المتدرب[|ة] مريض."] },
   },
   sickfamily: {
     _: { en: ["A family member is ill and {he} is the one looking after them."], ar: ["أحد أفراد الأسرة مريض والمتدرب[|ة] هو من يرعاه."] },
-    "kin": { en: ["{His} {kin} is ill and {he} is the one looking after them."], ar: ["{kinAr} مريض والمتدرب[|ة] هو من يرعاه."] },
+    "kin": { en: ["{His} {kin} is ill and {he} is the one looking after them."], ar: ["مرض {kinAr} والمتدرب[|ة] هو من يرعاه."] },
   },
   surgery: {
     _: { en: ["{He} had surgery."], ar: ["[أجرى|أجرت] المتدرب[|ة] عملية جراحية."] },
@@ -11577,7 +11653,7 @@ var RFB_CLAUSE2 = {
   },
   sickfamily: {
     "_": [{ cl: "a family member is ill and {he} is the one looking after them", cl2: "a family member is ill and {he} is the one looking after them", np: "an ill family member {he} is the one looking after", ar: "أحد أفراد الأسرة مريض والمتدرب[|ة] [هو|هي] من يرعاه" }],
-    "kin": [{ cl: "{His} {kin} is ill and {he} is the one looking after them", cl2: "{his} {kin} is ill and {he} is the one looking after them", np: "{his} ill {kin}, whom {he} is the one looking after", ar: "{kinAr} مريض والمتدرب[|ة] [هو|هي] من يرعاه" }]
+    "kin": [{ cl: "{His} {kin} is ill and {he} is the one looking after them", cl2: "{his} {kin} is ill and {he} is the one looking after them", np: "{his} ill {kin}, whom {he} is the one looking after", ar: "مرض {kinAr} والمتدرب[|ة] [هو|هي] من يرعاه" }]
   },
   death: {
     "_": [{ cl: "there was a death in {his} family", cl2: "there was a death in {his} family", np: "a death in {his} family", npEn: "the death in {his} family", ar: "حدثت وفاة في [أسرته|أسرتها]", npAr: "وفاة في [أسرته|أسرتها]" }],
@@ -11829,7 +11905,7 @@ var RFB_CLAUSE3 = {
   illness: {
     "_": [{ cl: "a family member is ill", cl2: "a family member is ill", np: "an ill family member", ar: "أحد أفراد الأسرة مريض" }],
     "condition": [{ cl: "{He} has {condition}", cl2: "has {condition}", np: "{condition}", ar: "[لديه|لديها] {conditionAr}" }],
-    "kin,kinSurface": [{ cl: "{His} {kin} is ill", cl2: "{his} {kin} is ill", np: "{his} {kin}'s illness", ar: "{kinAr} مريض" }],
+    "kin,kinSurface": [{ cl: "{His} {kin} is ill", cl2: "{his} {kin} is ill", np: "{his} {kin}'s illness", ar: "مرض {kinAr}" }],
     "condition": [{ cl: "{He} has {condition}", cl2: "has {condition}", np: "{condition}", ar: "[لديه|لديها] {conditionAr}" }]
   },
   surgery: {
@@ -12260,6 +12336,15 @@ function rfWhy(rid, d) {
 }
 
 /* facts the reason sentence already states are not repeated */
+/* the trainee's own consequence, when he said it: «مش هقدر اكمل» is a fact he gave, and it is the
+   comment's third beat («As a result, he cannot continue attending the training»). */
+if (typeof RFB_CLAUSE === "object" && !RFB_CLAUSE.result) {
+  RFB_CLAUSE.result = { _: [{ cl: "[He|She] cannot continue attending the training",
+                              cl2: "[He|She] cannot continue attending the training",
+                              ar: "لا [يستطيع|تستطيع] الاستمرار في حضور التدريب", so: 1 }] };
+}
+var RFB_CANNOT_RE = /مش\s*(هقدر|هينفع|قادر[هة]?|قدره?)\s*(اكمل|أكمل|استمر)|مش\s*هكمل|مش\s*هينفع\s*اكمل|مش\s*هقدر\s*اكمل/;
+
 function rfSkipFact(f, rid, why) {
   if (f.type === "absence") return true;
   if (f.type === "vague") return true;
@@ -12299,13 +12384,35 @@ function bankComment(d) {
     /* the days come from the mandatory field when the note did not state them */
     if (!absDays && d && d.ctx && d.ctx.absDays) absDays = Number(d.ctx.absDays) || 0;
     if (cl && absDays > 0) cl = cl.filter(function (x) { return x.type !== "absence"; });
+    /* the consequence he stated, as the comment's own sentence: only when he said it */
+    if (cl && cl.length && rid !== "no-response" && RFB_CANNOT_RE.test(note) &&
+        !cl.some(function (x) { return x.type === "result"; })) {
+      var rc = RFB_CLAUSE.result._[0];
+      var rv2 = rfFill(rc.cl, {}, fem), rv2a = rfFill(rc.ar, {}, fem);
+      if (!rfUnfilled(rv2.text) && !rfUnfilled(rv2a.text)) {
+        cl.push({ en: rv2.text, en2: rfFill(rc.cl2, {}, fem).text, ar: rv2a.text, type: "result", shape: "result:_", so: 1 });
+      }
+    }
     /* three days on record and the reason is only «circumstances»: the reason clause still has to stand */
-    if (absDays >= 3 && (!cl || !cl.length) && typeof RFB_CLAUSE === "object" && RFB_CLAUSE.refuse) {
+    /* the refusal clause belongs to a refusal, never to a reason the trainer picked that has no
+       facts in the note: a salary case with nothing said about salary is not «أمر عائلي» */
+    var isRefusal = (rid === "family-refused" || rid === "personal-refused" || rid === "family-spouse-refused" || rid === "family-detailed");
+    if (absDays >= 3 && (!cl || !cl.length) && isRefusal && typeof RFB_CLAUSE === "object" && RFB_CLAUSE.refuse) {
       var rv = RFB_CLAUSE.refuse.kind || RFB_CLAUSE.refuse._;
       if (rv) {
         var rvVals = rfFills({ kind: "family", kindAr: "عائلي" }, fem);
         var rvE = rfFill(rv[0].cl, rvVals, fem), rvA = rfFill(rv[0].ar, rvVals, fem);
         if (!rfUnfilled(rvE.text) && !rfUnfilled(rvA.text)) cl = [{ en: rvE.text, en2: rvE.text, ar: rvA.text, type: "refuse", shape: "refuse:kind" }];
+      }
+    }
+    /* a reason the trainer picked with no matching fact in the note: the reason's own generic
+       clause is used, never another family's */
+    if ((!cl || !cl.length) && RFB_CLAUSE[rid] && RFB_CLAUSE[rid]["_"]) {
+      var g0 = RFB_CLAUSE[rid]["_"][0];
+      var gv = rfFills({}, fem);
+      var ge = rfFill(g0.cl, gv, fem), ga = rfFill(g0.ar, gv, fem);
+      if (!rfUnfilled(ge.text) && !rfUnfilled(ga.text)) {
+        cl = [{ en: ge.text, en2: ge.text, ar: ga.text, type: rid, shape: rid + ":_" }];
       }
     }
     var lead = RFB_LEAD[rid];
@@ -12314,6 +12421,7 @@ function bankComment(d) {
       var nAr = String(absDays).split("").map(function (ch) { return ARD[+ch] || ch; }).join("");
       lead = { en: String(RFB_LEAD_ABS.en).split("{absDays}").join(String(absDays)),
                ar: String(RFB_LEAD_ABS.ar).split("{absDaysAr}").join(nAr), abs: 1,
+               days: absDays, daysAr: nAr,
                /* the reason's own lead decides «بسبب» vs «لأن»; the absence opener does not change that */
                np: (RFB_LEAD[rid] && RFB_LEAD[rid].np) ? 1 : 0 };
       /* the second shape at three days or more: the absence first, then his own register for the reason.
@@ -12346,7 +12454,8 @@ function bankComment(d) {
       if (labelOnly) return null;
       var out = [];
       if (jD && jD.en && jD.ar) out.push(jD);
-      if (jC && jC.en && jC.ar && jC.en !== jD.en) out.push(jC);
+      /* three days or more: his absence comment is one shape, so it is one variant. */
+      if (absDays < 3 && jC && jC.en && jC.ar && jC.en !== jD.en) out.push(jC);
       /* third variant: a different opener, same facts */
       if (typeof RFB_LEAD_ALT === "object" && !(absDays >= 3)) {
         var jR = rfJoinComment(RFB_LEAD_ALT, cl, fem, "R", rid, "ALT");
@@ -12360,6 +12469,9 @@ function bankComment(d) {
         if (jR && jR.en && jR.ar && jR.en !== jD.en && jR.en !== jC.en && !samePlan) out.push(jR);
       }
       out = out.filter(function (v) { return rfIsSentence(v.en) && rfFrameOk(v.en); });
+      /* every emitted variant passes the Arabic cleanup once more: a connector rule applied in one
+         order must hold in every order, and a path that skipped it is a bug that reaches the reader */
+      out = out.map(function (v) { return { en: v.en, ar: rfTidyAr(rfArClean(v.ar, fem)) }; });
       if (out.length) return out;
     }
   }
@@ -12382,11 +12494,39 @@ function bankComment(d) {
     if (rfUnfilled(e.text) || rfUnfilled(a.text)) continue;
     factSent.push({ en: e.text, ar: a.text });
   }
+  /* three days on record and no bank clause for the reason: shape B carries the reason and the facts */
+  if (absDays >= 3 && factSent.length) {
+    var ARD4 = "٠١٢٣٤٥٦٧٨٩";
+    var nAr4 = String(absDays).split("").map(function (ch) { return ARD4[+ch] || ch; }).join("");
+    var wf0 = rfFills({}, fem);
+    var whyE0 = rfFill(why.en, wf0, fem).text, whyA0 = rfFill(why.ar, wf0, fem).text;
+    if (!rfUnfilled(whyE0) && !rfUnfilled(whyA0)) {
+      var clB = [{ en: whyE0, en2: whyE0, ar: whyA0, type: rid, shape: rid + ":_why" }]
+        .concat(factSent.map(function (x) { return { en: x.en, en2: x.en, ar: x.ar }; }));
+      var absLeadD = { en: String(RFB_LEAD_ABS.en).split("{absDays}").join(String(absDays)),
+                       ar: String(RFB_LEAD_ABS.ar).split("{absDaysAr}").join(nAr4),
+                       abs: 1, days: absDays, daysAr: nAr4 };
+      var jb2 = rfJoinComment(absLeadD, clB, fem, "D", rid);
+      if (jb2 && jb2.en && jb2.ar && rfIsSentence(jb2.en)) return [jb2];
+    }
+  }
   if (!factSent.length) {
     var wf = rfFills({}, fem);
     var wEn = rfFill(why.en, wf, fem).text, wAr = rfFill(why.ar, wf, fem).text;
     var single = [{ en: wEn, en2: wEn, ar: wAr, type: rid, shape: rid + ":_why" }];
     var outs = [];
+    /* three days on record: the comment still opens with the absence, even when the reason itself has
+       no bank clause to hang off. Shape B carries the reason as the trainee's own words. */
+    if (absDays >= 3) {
+      var ARD3 = "٠١٢٣٤٥٦٧٨٩";
+      var nAr3 = String(absDays).split("").map(function (ch) { return ARD3[+ch] || ch; }).join("");
+      var absLeadC = { en: String(RFB_LEAD_ABS.en).split("{absDays}").join(String(absDays)),
+                       ar: String(RFB_LEAD_ABS.ar).split("{absDaysAr}").join(nAr3),
+                       abs: 1, days: absDays, daysAr: nAr3 };
+      var jb = rfJoinComment(absLeadC, single, fem, "D", rid);
+      if (jb && jb.en && jb.ar && rfIsSentence(jb.en)) return [jb];
+      return null;
+    }
     if (!rfClauseHasVerb(wEn)) {
       /* the reason is a noun phrase: it takes the noun-phrase frames, never "so" or "which is why" */
       outs = rfNpFrames(RFB_LEAD[rid], wEn, wAr, fem);
@@ -12480,7 +12620,8 @@ function rfNpFrames(lead, whyEn, whyAr, fem) {
   var cAr = whyAr + " " + (femWhy ? "هي" : "هو") + " سبب طلب الاستقالة.";
   var rEn = "The trainee's resignation request is due to " + np + ".";
   var rAr = "طلب استقالة المتدرب" + (fem ? "ة" : "") + " بسبب " + whyAr + ".";
-  return [{ en: rfTidyEn(dEn), ar: rfTidyAr(dAr) }, { en: rfTidyEn(cEn), ar: rfTidyAr(cAr) }, { en: rfTidyEn(rEn), ar: rfTidyAr(rAr) }];
+  /* the noun-phrase frames pass through the same Arabic cleanup: «بسبب» before a verb is «لأنه» */
+  return [{ en: rfTidyEn(dEn), ar: rfTidyAr(rfArClean(dAr, fem)) }, { en: rfTidyEn(cEn), ar: rfTidyAr(rfArClean(cAr, fem)) }, { en: rfTidyEn(rEn), ar: rfTidyAr(rfArClean(rAr, fem)) }];
 }
 function rfIsSentence(en) {
   var s = String(en || "").trim();
@@ -12582,12 +12723,18 @@ var RFB_AR_MODE = {
   "power-outage": "np", network: "np", "data-cost": "np", device: "np"
 };
 /* branch two of his absence rule: three days on record, he responded and gave a reason */
-var RFB_LEAD_ABS = { en: "The trainee was absent for {absDays} days, as",
-                     ar: "تغيّب المتدرب[|ة] {absDaysAr} أيام، بسبب" };
+var RFB_LEAD_ABS = { en: "The trainee was absent for {absDays} days. When contacted, [he|she] stated that",
+                     ar: "تغيّب المتدرب[|ة] {absDaysAr} أيام. وعند التواصل مع[ه|ها]، أفاد بأن" };
 /* the second shape at three days or more: still the absence first, a different action inside it */
 var RFB_LEAD_ABS2 = { en: "The trainee was absent for {absDays} days and will not continue the training, as",
                       ar: "تغيّب المتدرب[|ة] {absDaysAr} أيام ولن [يستمر|تستمر] في التدريب، بسبب" };
 /* the third variant's opener: the same facts, a different sentence */
+/* his second sentence: the trainee's words behind a reporting verb */
+var RFB_LEAD_REPORT = {
+  explained: { en: "[He|She] explained that", ar: "وأفاد بأن" },
+  stated: { en: "[He|She] stated that", ar: "وأوضح بأن" },
+  mentioned: { en: "[He|She] mentioned that", ar: "وذكر بأن" }
+};
 var RFB_LEAD_ALT = { en: "The trainee submitted a resignation request as",
                      ar: "[تقدم|تقدمت] المتدرب[|ة] بطلب استقالة لأن[ه|ها]" };
 var RFB_LEAD = {
@@ -12696,8 +12843,14 @@ function rfArFrameConn(ar, fem) {
   return { conn: "", drop: null };
 }
 function rfArClean(ar, fem) {
+  /* the frame takes no connector before a verbal noun: «سبب طلب الاستقالة مرض والدته»,
+     never «سبب طلب الاستقالة أنه مرض والدته» */
+  ar = String(ar || "").replace(/(سبب طلب الاستقالة) (أنه|أنها|أن) (مرض|وفاة|عدم|رفض|سفر|زواج|حمل|انتقال|بعد|قرب|طول|قلة|كثرة|سوء|ارتفاع|انخفاض|انقطاع|غياب)/g, "$1 $3");
   /* «أنه» already carries the subject: a pronoun straight after it is a repeat */
   ar = String(ar || "").replace(/(أنه|أنها)\s+(فهو|فهي|هو|هي)\s+/g, "$1 ");
+  /* «بسبب» takes a noun: a verb straight after it takes «لأنه/لأنها», whatever path built the lead */
+  ar = ar.replace(/بسبب\s+(يعمل|تعمل|تلقى|تلقت|أجرى|أجرت|حصل|حصلت|يعاني|تعاني|سافر|سافرت|انتقل|انتقلت|درس|درست)(?=\s|$)/g,
+    fem ? "لأنها $1" : "لأنه $1");
   /* «لأنه/لأنها» takes a verb; when the clause opens on a noun the connector is «لأن» */
   ar = ar.replace(/(لأنه|لأنها)\s+(?!المتدرب)(ال[\u0600-\u06FF]+|شروط|مواصلات|ظروف|أسباب|عملية|عمليه)/g, 'لأن $2');
   /* and a verb clause after a bare «لأن» takes the pronoun */
@@ -12809,6 +12962,39 @@ function rfJoinComment(lead, clauses, fem, order, rid, arLeadOverride) {
     if (list[i].so) { so = list[i]; continue; }
     mid.push(list[i]);
   }
+  /* shape B, his own absence sentence: «The trainee was absent for 3 days. When contacted, he stated
+     that …» then the consequence as its own sentence. The days are the only number, and there is no
+     consecutive / non-consecutive wording (he dropped that distinction). */
+  if (lead.abs && !lead.dueOk && lead.days) {
+    var heB = fem ? "she" : "he";
+    var cEn = rfLowerFirst(rfFullEn(main));
+    var mEn = mid.map(function (x) { return rfLowerFirst(x.en2 || x.en); });
+    var bodyB = cEn + (mEn.length ? (mEn.length > 1 ? ", " + mEn.slice(0, -1).join(", ") + ", and " + mEn[mEn.length - 1] : ", and " + mEn[0]) : "");
+    var consB = so ? rfLowerFirst(so.en2 || so.en) : null;
+    /* the lead is the bank's own entry, filled: no gender marker may reach the screen */
+    var valsB = { absDays: String(lead.days), absDaysAr: String(lead.daysAr) };
+    var preE = rfFill(String(RFB_LEAD_ABS.en), valsB, fem).text;
+    var preA = rfFill(String(RFB_LEAD_ABS.ar), valsB, fem).text;
+    var enB = preE + " " + bodyB + ".";
+    if (consB) enB += " As a result, " + consB + ".";
+    var arMainB = rfBareAr(main.ar);
+    var arMidB = mid.map(function (x) { return rfJoinAr(rfBareAr(x.ar)); });
+    var arBodyB = arMainB + (arMidB.length ? "، " + arMidB.join("، ") : "");
+    var arConsB = so ? rfBareAr(so.ar) : null;
+    var fB = (typeof rfArFrameConn === "function") ? rfArFrameConn(arMainB, fem) : { conn: fem ? "أنها " : "أنه ", drop: null };
+    if (fB.drop) arBodyB = arBodyB.replace(new RegExp("^" + fB.drop + "\\s+"), "");
+    /* a nominal clause after «أفاد» still needs «بأن»: «أفاد بأن الراتب لا يكفيه», never «أفاد بالراتب» */
+    /* a nominal clause after «أفاد» still needs «بأن»: «أفاد بأن الراتب لا يكفيه», never «أفاد بالراتب» */
+    /* «أفاد بوفاة جده», never «أفاد بأن وفاة جده»: a bare verbal-noun phrase («وفاة جده», «مرض
+       والدته») takes «ب» without «أن». A nominal sentence with a predicate keeps «بأن». */
+    var wordsB = String(arMainB).trim().split(/\s+/).filter(Boolean);
+    var bareVN = (typeof rfArNominal === "function" && rfArNominal(arMainB)) && wordsB.length <= 2;
+    var preA2 = bareVN ? preA.replace(/بأن$/, "ب")
+      : (fB.conn ? preA.replace(/بأن$/, "ب" + fB.conn.trim()) : preA);
+    var arB = preA2 + (bareVN ? "" : " ") + arBodyB + ".";
+    if (arConsB) arB += " ونتيجة لذلك، " + arConsB + ".";
+    return { en: rfTidyEn(enB), ar: rfTidyAr(rfArClean(arB, fem)) };
+  }
   if (order === "F") {
     /* reason-first: the reason is the subject of the sentence, not a relative clause hung off the fact */
     var fEn = rfLowerFirst(rfReverseFacts(rfFullEn(main), "en"));
@@ -12898,7 +13084,7 @@ function rfJoinComment(lead, clauses, fem, order, rid, arLeadOverride) {
     var arBody = allR.map(function (x) { return x.ar; }).reverse();
     var arActR = rfFill(actR.ar, {}, fem).text;
     var arR = (so ? so.ar + "، " : "") + arBody.map(rfJoinAr).join("، ") + "، ولذلك " + arActR + ".";
-    return { en: rfTidyEn(enR), ar: rfTidyAr(arR) };
+    return { en: rfTidyEn(enR), ar: rfTidyAr(rfArClean(arR, fem)) };
   }
   if (order === "C") {
     /* facts first, the action at the end: a different order, not a different sentence */
@@ -12914,7 +13100,7 @@ function rfJoinComment(lead, clauses, fem, order, rid, arLeadOverride) {
     var namesTrainee = /المتدرب/.test(arAll.join(" "));
     var arC = rfJoinArList(arAll) + (so ? "، ولذلك " + so.ar + "، و" + arActShort : "، ولذلك " + (namesTrainee ? arActShort : arAct)) + ".";
     arC = arC.replace(/،\s*(وهي|وهو|وهم)\s+(لا|لم|مش)\s+/g, "، $2 ");
-  return { en: rfTidyEn(enC), ar: rfTidyAr(arC) };
+  return { en: rfTidyEn(enC), ar: rfTidyAr(rfArClean(arC, fem)) };
   }
   /* «due to» takes a noun, «as» takes a clause. When the clause carries its noun form and it is the
      only fact, the comment takes the due-to shape; otherwise the clause keeps «as». */
@@ -12935,18 +13121,21 @@ function rfJoinComment(lead, clauses, fem, order, rid, arLeadOverride) {
     if (!/due to$/i.test(leadEn)) leadEn = leadEn.replace(/\s+as$/i, " due to");
   } else if (lead.np && main.npEn && !mid.length && !so && (!lead.abs || lead.dueOk)) mainEn = main.npEn;
   var head = rfFill(leadEn, rfFills({}, fem), fem).text + " " + rfLowerFirst(mainEn);
+  /* sentence two, as his sheet writes it: what the trainee said, in his own words, behind a reporting
+     verb («He explained that …», «She stated that …»), never a comma run-on */
+  var sent2 = "";
   if (mid.length && !due) {
-    /* a clause that carries its own subject needs "and": two subjects cannot be joined by a comma */
-    var needsAnd = function (x) { return /^(his|her|their|its|the|a|an)\b/.test(String(x)); };
-    /* "and" before the last clause only: earlier clauses join with a comma */
     var mids = mid.map(function (x) { return rfLowerFirst(x.en2 || x.en); });
     var joined;
     if (mids.length > 1) joined = mids.slice(0, -1).join(", ") + ", and " + mids[mids.length - 1];
     else joined = mids[0];
-    head += ", " + joined;
+    var repVerb = (function () { var h = 0; for (var i = 0; i < String(rid).length; i++) h += String(rid).charCodeAt(i); return ["explained", "stated", "mentioned"][h % 3]; })();
+    var repTpl = (RFB_LEAD_REPORT[repVerb] || RFB_LEAD_REPORT.explained).en;
+    sent2 = " " + rfFill(repTpl, {}, fem).text + " " + joined + ".";
   }
-  if (so) head += ", so " + rfLowerFirst(so.en);
-  var out = head + ".";
+  /* the consequence is its own sentence, as in his sheet: «As a result, he does not have enough time …» */
+  var out = head + "." + sent2;
+  if (so) out += " As a result, " + rfLowerFirst(String(so.en).replace(/^so\s+/i, "")) + ".";
   /* Arabic: the lead carries «بسبب», the clauses follow joined with «، و», the consequence with «، ولذلك» */
   var arMain = (lead.np && list[0].npAr) ? list[0].npAr : list[0].ar;
   var mode = RFB_AR_MODE[rid];
@@ -12972,11 +13161,31 @@ function rfJoinComment(lead, clauses, fem, order, rid, arLeadOverride) {
   if (lead.abs && !lead.np && /بسبب$/.test(arLead)) {
     arLead = arLead.replace(/بسبب$/, (typeof rfArVerbClause === "function" && rfArVerbClause(arMain)) ? (fem ? "لأنها" : "لأنه") : "لأن");
   }
+  /* «لأن» takes a clause; a noun phrase after it («لأن عدم تلبية الراتب…») is wrong Arabic.
+     When the clause opens on a verbal noun, the lead takes «بسبب» instead. */
+  if (/(لأن|لأنه|لأنها)$/.test(arLead) && typeof rfArNominal === "function" && rfArNominal(arMain)) {
+    arLead = arLead.replace(/(لأن|لأنه|لأنها)$/, "بسبب");
+  }
   if (arLeadOverride === "ALT") arLead = arLead.replace(/^(طلب|طلبت) المتدرب[ة]? الاستقالة/, function (m, v) { return (v === "طلبت" ? "تقدمت" : "تقدم") + " المتدرب" + (v === "طلبت" ? "ة" : "") + " بطلب استقالة"; });
   var arMid = mid.map(function (x) { return rfBareAr(x.ar); });
   var ar = arLead + " " + arMain;
-  if (arMid.length) ar += "، " + arMid.map(rfJoinAr).join("، ");
-  if (so) ar += "، ولذلك " + rfBareAr(so.ar);
+  /* sentence two in Arabic too: «وأفاد بأن …», a reporting verb, not a comma run-on */
+  if (arMid.length && !due) {
+    var arJoined = rfJoinArList(arMid);
+    var fM = (typeof rfArFrameConn === "function") ? rfArFrameConn(arMid[0], fem) : { conn: fem ? "أنها " : "أنه ", drop: null };
+    /* the trainee is named once: «أفاد بأنها تنتقل …», never «أفاد بأن المتدربة تنتقل …» */
+    if (/^المتدرب[ة]?\s+/.test(arJoined)) {
+      arJoined = arJoined.replace(/^المتدرب[ة]?\s+/, "");
+      fM = { conn: fem ? "أنها " : "أنه ", drop: null };
+    }
+    if (fM.drop) arJoined = arJoined.replace(new RegExp("^و?" + fM.drop + "\\s+"), "");
+    var arVerb = (function () { var h = 0; for (var i = 0; i < String(rid).length; i++) h += String(rid).charCodeAt(i); return ["explained", "stated", "mentioned"][h % 3]; })();
+    var arRep = String((RFB_LEAD_REPORT[arVerb] || RFB_LEAD_REPORT.explained).ar).replace(/بأن$/, "ب" + (fM.conn || "أن "));
+    ar += ". " + arRep + arJoined;
+  } else if (arMid.length) {
+    ar += "، " + arMid.map(rfJoinAr).join("، ");
+  }
+  if (so) ar += ". ونتيجة لذلك، " + rfBareAr(String(so.ar).replace(/^و/, ""));
   ar += ".";
   return { en: rfTidyEn(out), ar: rfTidyAr(rfArClean(ar, fem)) };
 }
@@ -13007,7 +13216,7 @@ function rfClauseList(rid, facts, note, fem) {
     var arr = (key && t[key]) ? t[key] : null;
     if (!arr && key) {
       var kparts = key.split(",");
-      var OPT = ["funeral", "needed", "accident", "unknownKin", "when", "dayAr", "day", "seasonal", "nextMonth", "soon", "promotion", "plan"];
+      var OPT = ["funeral", "needed", "accident", "unknownKin", "when", "dayAr", "day", "seasonal", "nextMonth", "soon", "promotion", "plan", "kinAdj"];
       for (var oi = 0; oi < OPT.length && !arr; oi++) {
         var p2 = kparts.filter(function (x) { return x !== OPT[oi]; });
         if (p2.length === kparts.length) continue;
